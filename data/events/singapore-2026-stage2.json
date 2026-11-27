@@ -1,0 +1,247 @@
+{
+  "event": "PGL Major Singapore 2026",
+  "stage": "Stage 2",
+  "status": "Built 2026-11-27 from web-search summaries; Liquipedia, HLTV and Wikipedia could not be opened from the cloud session (network policy). Seeds and all 8 round 1 pairings check out (notes below); invited teams' rosters are Valve's 2026-11-02 lineups and were not checked against the event",
+  "dates": "2026-11-28 to 2026-12-01 (HLTV event page, via search)",
+  "start_date": "2026-11-28",
+  "rules": "Valve Major Supplemental Rulebook, ValveSoftware/counter-strike_rules_and_regs @ 621b7d9",
+  "seeding_method": "Rulebook 'Stage Seeding', Stage 2: directly invited teams are seeds 1-8 by pre-event seed (VRS global standings, 2026-11-02 snapshot, the newest: Valve's repository has no later commit); the 8 teams advancing from Stage 1 are seeds 9-16 by their final Stage 1 seed (record, then Difficulty Score, then Stage 1 seed; checked by tests/test_event_results.py)",
+  "previous_stages": [
+    "data/events/singapore-2026-stage1.json"
+  ],
+  "verification_notes": [
+    "Invited teams (HLTV and Liquipedia listings, via search): FUT, Nemiga, G2, THE ONE, Natus Vincere, Astralis, The MongolZ, MIBR.",
+    "THE ONE is 1win under its event name (like PVISION and GOSH, Singapore doesn't allow gambling brands); some listings say 1win. Found in Valve's data as 1win.",
+    "Round 1 as reported (HLTV 'opening matches set', Dust2.us, everythingedinburgh.com, via search): FUT-FlyQuest, Nemiga-NiP, G2-Liquid, THE ONE-Eternal Fire, NAVI-PVISION, Astralis-Imperial, The MongolZ-Lynn Vision, MIBR-100 Thieves. This is exactly seed 1v9 ... 8v16 with the seeds below.",
+    "Reported seeds that match: FUT 1, Astralis 6, The MongolZ 7, MIBR 8. Wikipedia's Stage 2 table order differs, but it has no results yet and isn't a seed list."
+  ],
+  "teams": [
+    {
+      "seed": 1,
+      "name": "FUT",
+      "roster": [
+        "cmtry",
+        "dem0n",
+        "dziugss",
+        "Krabeni",
+        "xfl0ud"
+      ],
+      "vrs_global_rank": 8,
+      "vrs_points": 1721,
+      "invited": true
+    },
+    {
+      "seed": 2,
+      "name": "Nemiga",
+      "roster": [
+        "KaiR0N-",
+        "khaN",
+        "robo",
+        "syph0",
+        "Xant3r"
+      ],
+      "vrs_global_rank": 10,
+      "vrs_points": 1650,
+      "invited": true
+    },
+    {
+      "seed": 3,
+      "name": "G2",
+      "roster": [
+        "HeavyGod",
+        "huNter-",
+        "MATYS",
+        "NertZ",
+        "r1nkle"
+      ],
+      "vrs_global_rank": 11,
+      "vrs_points": 1616,
+      "invited": true
+    },
+    {
+      "seed": 4,
+      "name": "THE ONE",
+      "org_name": "1win",
+      "roster": [
+        "ArtFr0st",
+        "Ax1Le",
+        "BELCHONOKK",
+        "fame",
+        "nafany"
+      ],
+      "vrs_global_rank": 12,
+      "vrs_points": 1598,
+      "invited": true
+    },
+    {
+      "seed": 5,
+      "name": "Natus Vincere",
+      "roster": [
+        "Aleksib",
+        "b1t",
+        "iM",
+        "makazze",
+        "w0nderful"
+      ],
+      "vrs_global_rank": 13,
+      "vrs_points": 1589,
+      "invited": true
+    },
+    {
+      "seed": 6,
+      "name": "Astralis",
+      "roster": [
+        "jabbi",
+        "phzy",
+        "ryu",
+        "siuhy",
+        "Staehr"
+      ],
+      "vrs_global_rank": 14,
+      "vrs_points": 1572,
+      "invited": true
+    },
+    {
+      "seed": 7,
+      "name": "The MongolZ",
+      "roster": [
+        "910",
+        "bLitz",
+        "cobrazera",
+        "nin9",
+        "Techno"
+      ],
+      "vrs_global_rank": 17,
+      "vrs_points": 1554,
+      "invited": true
+    },
+    {
+      "seed": 8,
+      "name": "MIBR",
+      "roster": [
+        "insani",
+        "LNZ",
+        "nqz",
+        "tomaszin",
+        "venomzera"
+      ],
+      "vrs_global_rank": 19,
+      "vrs_points": 1546,
+      "invited": true
+    },
+    {
+      "seed": 9,
+      "name": "FlyQuest",
+      "vrs_global_rank": 48,
+      "vrs_points": 1318,
+      "roster": [
+        "aliStair",
+        "INS",
+        "jks",
+        "nettik",
+        "Vexite"
+      ],
+      "stage1_record": "3-0"
+    },
+    {
+      "seed": 10,
+      "name": "Ninjas in Pyjamas",
+      "vrs_global_rank": 15,
+      "vrs_points": 1564,
+      "roster": [
+        "adamb",
+        "Krimbo",
+        "sjuush",
+        "stavn",
+        "xKacpersky"
+      ],
+      "stage1_record": "3-0"
+    },
+    {
+      "seed": 11,
+      "name": "Liquid",
+      "vrs_global_rank": 21,
+      "vrs_points": 1528,
+      "roster": [
+        "EliGE",
+        "Jorko",
+        "JT",
+        "malbsMd",
+        "NAF"
+      ],
+      "stage1_record": "3-1"
+    },
+    {
+      "seed": 12,
+      "name": "Eternal Fire",
+      "vrs_global_rank": 22,
+      "vrs_points": 1513,
+      "roster": [
+        "jottAAA",
+        "Kvem",
+        "MisteM",
+        "regali",
+        "soulfly"
+      ],
+      "stage1_record": "3-1"
+    },
+    {
+      "seed": 13,
+      "name": "PVISION",
+      "org_name": "PARIVISION",
+      "vrs_global_rank": 16,
+      "vrs_points": 1560,
+      "roster": [
+        "FL1T",
+        "HObbit",
+        "Jame",
+        "xiELO",
+        "zweih"
+      ],
+      "stage1_record": "3-1"
+    },
+    {
+      "seed": 14,
+      "name": "Imperial",
+      "vrs_global_rank": 35,
+      "vrs_points": 1406,
+      "roster": [
+        "chelo",
+        "decenty",
+        "noway",
+        "saadzin",
+        "VINI"
+      ],
+      "stage1_record": "3-2"
+    },
+    {
+      "seed": 15,
+      "name": "Lynn Vision",
+      "vrs_global_rank": 56,
+      "vrs_points": 1267,
+      "roster": [
+        "C4LLM3SU3",
+        "EmiliaQAQ",
+        "Starry",
+        "Westmelon",
+        "z4KR"
+      ],
+      "stage1_record": "3-2"
+    },
+    {
+      "seed": 16,
+      "name": "100 Thieves",
+      "vrs_global_rank": 23,
+      "vrs_points": 1511,
+      "roster": [
+        "device",
+        "Gizmy",
+        "poiii",
+        "rain",
+        "sirah"
+      ],
+      "stage1_record": "3-2"
+    }
+  ],
+  "completed_matches": []
+}

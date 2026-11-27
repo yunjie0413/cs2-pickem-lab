@@ -66,6 +66,8 @@ def recent_inputs(rows: list[dict], teams: list[dict], name_map: dict[str, str],
         pages[r["event_team"]].append(r)
     hltv_name: dict[str, str] = {}
     for team, rs in pages.items():
+        if team not in by_event:  # page of a team that isn't in this event (e.g. eliminated earlier)
+            continue
         common = set.intersection(*({r["team1"], r["team2"]} for r in rs))
         if len(common) > 1:  # a single row: pick the side that looks like the team
             t = by_event[team]

@@ -4,8 +4,11 @@ Usage:
     python scripts/run_stage.py data/events/singapore-2026-stage1.json              (Model v1)
     python scripts/run_stage.py EVENT.json --model baseline --scale 1100            (Baseline 0)
 
-Model v1 needs data/processed/model_v1.json (scripts/fit_model_v1.py) and
-uses data/processed/bo_scales.json (scripts/check_bo_format.py) if present.
+Model v1 needs data/processed/model_v1.json (scripts/fit_model_v1.py, or
+scripts/fit_final_only.py for the settled factor set) and uses
+data/processed/bo_scales.json (scripts/check_bo_format.py) if present.
+An event file's "previous_stages" (e.g. Stage 1 for Stage 2) adds those
+stages' results to the ratings. More simulations: --sims / --confirm-sims.
 """
 from __future__ import annotations
 
@@ -56,8 +59,13 @@ def main():
         p_bo1, p_bo3 = matrices_from_points([t["vrs_points"] for t in teams_info], scale=args.scale)
         model_label = f"Baseline 0 (VRS points, Elo scale {args.scale:g})"
     else:
-        from pickem.predict import event_matrices, load_model
-        eng, cfg = load_model(ROOT, recent_for=None if args.no_recent else teams_info)
+        from pickem.predict import event_matrices, load_model, stage_inputs
+        # Results of earlier stages of this event (e.g. Stage 1 for Stage 2) feed the ratings.
+        prev = [json.loads((ROOT / p).read_text(encoding="utf-8")) for p in event.get("previous_stages", [])]
+        extra = [m for e in prev for m in stage_inputs(e)]
+        recent_for = {t["name"]: t for e in prev for t in e["teams"]}
+        recent_for.update({t["name"]: t for t in teams_info})
+        eng, cfg = load_model(ROOT, recent_for=None if args.no_recent else list(recent_for.values()), extra=extra)
         bo_path = ROOT / "data/processed/bo_scales.json"
         bo = json.loads(bo_path.read_text(encoding="utf-8")) if bo_path.exists() else {"bo3_scale": 1.0}
         on = date.fromisoformat(event.get("start_date", date.today().isoformat()))
@@ -85,6 +93,9 @@ def main():
                             f"{len(rec.skipped)} skipped")
             for line in rec.skipped:
                 model_label += f"\n    skipped: {line}"
+        if cfg.get("extra"):
+            model_label += (f"\n  results of earlier stages of this event: {cfg['extra']} matches "
+                            f"({', '.join(e['stage'] for e in prev)})")
         if missing:
             model_label += f"\n  WARNING: no match history found for {', '.join(missing)}"
         model_label += "\n  team ratings (matched in Valve's data as / matches played / last match):"

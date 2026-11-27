@@ -17,7 +17,7 @@ import numpy as np
 from .baseline import map_from_bo3
 from .data.hltv_recent import hltv_to_valve_names, load_rows, recent_inputs
 from .history import load_history
-from .model_v1 import LN10_400, Engine, Params
+from .model_v1 import LN10_400, Engine, MatchIn, Params
 
 RECENT_FILE = "data/raw/hltv/results_recent.csv"
 
@@ -28,12 +28,33 @@ def load_config(root: Path) -> tuple[Params, dict]:
     return params, cfg
 
 
-def load_model(root: Path, before: date | None = None, recent_for: list[dict] | None = None) -> tuple[Engine, dict]:
+def stage_inputs(event: dict) -> list[MatchIn]:
+    """Completed matches of an event file (an earlier stage of the event) as engine inputs.
+
+    In date and round order, winner first. Each team plays under its name in
+    Valve's data (org_name) with its event-file lineup, as at the event.
+    The LAN flag is set (a Major is LAN) but only matters if LAN weighting
+    is switched on, which it isn't in the settled Model v1.
+    """
+    by_name = {t["name"]: t for t in event["teams"]}
+    out = []
+    for m in sorted(event.get("completed_matches", []), key=lambda m: (m["date"], m.get("round", 0))):
+        w = by_name[m["winner"]]
+        loser = by_name[m["b"] if m["winner"] == m["a"] else m["a"]]
+        out.append(MatchIn(date.fromisoformat(m["date"]), w.get("org_name", w["name"]),
+                           loser.get("org_name", loser["name"]), w["roster"], loser["roster"], True))
+    return out
+
+
+def load_model(root: Path, before: date | None = None, recent_for: list[dict] | None = None,
+               extra: list[MatchIn] | None = None) -> tuple[Engine, dict]:
     """Engine with every past match processed (only matches before `before`, if given, for backtests).
 
     recent_for: event-file teams. If given and the local HLTV results file
     exists, their matches newer than Valve's match list are processed too
     (Step 9b); what was used and skipped is in cfg["recent"].
+    extra: further matches processed last, in date order, e.g. the results of
+    earlier stages of the same event (stage_inputs); counted in cfg["extra"].
     """
     params, cfg = load_config(root)
     h = load_history(root, use_hltv=cfg.get("hltv_links", 0) > 0)
@@ -47,6 +68,10 @@ def load_model(root: Path, before: date | None = None, recent_for: list[dict] | 
         rec.inputs = [m for m in rec.inputs if before is None or m.date < before]
         inputs += rec.inputs
         cfg["recent"] = rec
+    if extra:
+        used = sorted((m for m in extra if before is None or m.date < before), key=lambda m: m.date)
+        inputs += used
+        cfg["extra"] = len(used)
     eng.run(inputs)
     return eng, cfg
 

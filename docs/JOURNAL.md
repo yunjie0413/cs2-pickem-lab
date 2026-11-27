@@ -1015,6 +1015,108 @@ Then re-run `run_stage.py`.
 
 ---
 
+## 2026-11-27, Step 10: Stage 1 result, and the Stage 2 prediction (cloud session)
+
+**Stage 1 result.** Our ballot (Step 9b) got **3 of 10**: PVISION (3-1), Eternal
+Fire (3-1) and GOSH (0-3) were right. NiP went 3-0 (an advance pick must be
+3-1 or 3-2), Liquid went 3-1 and 100 Thieves 3-2 (both picked for 3-0),
+HEROIC, M80 (2-3) and FaZe (1-3) were eliminated, and Chinggis Warriors went
+1-3, not 0-3. The ballot's predicted chance of 5+ was 24.7%; 3 or 4 correct
+was the most likely outcome (about 53%). FlyQuest (3-0), Lynn Vision and
+Imperial (both 3-2) did better than our ratings expected; these are
+Americas/Asia teams, the opposite of the region risk noted in Step 7a (one
+stage, so not evidence either way).
+
+Final records: 3-0 FlyQuest, NiP · 3-1 Liquid, Eternal Fire, PVISION · 3-2
+Imperial, Lynn Vision, 100 Thieves · 2-3 HEROIC, Wildcard, M80 · 1-3 FaZe, 9z,
+Chinggis Warriors · 0-3 DENDELE, GOSH.
+
+**Where the data came from.** The cloud session can't open Liquipedia, HLTV
+or Wikipedia (network policy), so all 33 results come from web-search
+summaries of match reports (Dotesports, Hotspawn, Strafe, Insider Gaming,
+TalkEsport, eGamersWorld; listed in the event file). The four round-3 BO1
+winners weren't reported directly; they follow from who played in the
+round-4 pools. `tests/test_event_results.py` replays the results through the
+rules engine: every pairing in rounds 2 to 5 is what Valve's rules produce
+from the earlier results, every format (BO1/BO3) fits, and the final records
+match.
+
+**Stage 2 field and seeds** (`data/events/singapore-2026-stage2.json`). Per
+the rulebook, the 8 invited teams are seeds 1-8 in VRS order (2026-11-02, still
+Valve's newest snapshot): FUT, Nemiga, G2, THE ONE (1win's event name),
+Natus Vincere, Astralis, The MongolZ, MIBR. The 8 qualifiers are seeds 9-16
+by their final Stage 1 seed (record, then Difficulty Score, then Stage 1
+seed): FlyQuest, NiP, Liquid, Eternal Fire, PVISION, Imperial, Lynn Vision,
+100 Thieves. All 8 reported round-1 pairings are exactly seed i v i+8 with
+these seeds, and the test above checks seeds 9-16 against the replay.
+
+**Rebuilding the model in the cloud.** `model_v1.json` and `bo_scales.json`
+are made on the PC and aren't in git.
+- New `scripts/fit_final_only.py` repeats only the final tuning for the
+  settled factor set (none). It reproduced the PC's model exactly: k = 32,
+  new-team boost 16x, blend own 0.581 / VRS 0.093 (9 seconds).
+- BO3 scale 1.11 was copied from the PC run (Step 7a); the HLTV map file
+  needed to refit it stays on the PC.
+- New: an event file can list `previous_stages`; their results feed the
+  ratings (`pickem/predict.py: stage_inputs`, `load_model(extra=...)`). For
+  Stage 2, the 33 Stage 1 matches are processed after Valve's list, each team
+  with its Stage 1 lineup.
+- Robustness fix in `pickem/data/hltv_recent.py`: a page of a team that isn't
+  in the event (e.g. eliminated in Stage 1) is skipped instead of crashing.
+
+**Prediction** (1,000,000 simulated stages to search, a fresh 1,000,000 to
+grade; the user asked for more iterations than the usual 100,000):
+
+| Seed | Team | Advance | | Seed | Team | Advance |
+|---|---|---|---|---|---|---|
+| 1 | FUT | 74.1% | | 9 | FlyQuest | 37.4% |
+| 2 | Nemiga | 62.2% | | 10 | Ninjas in Pyjamas | 55.0% |
+| 3 | G2 | 56.5% | | 11 | Liquid | 39.5% |
+| 4 | THE ONE | 52.7% | | 12 | Eternal Fire | 45.7% |
+| 5 | Natus Vincere | 63.4% | | 13 | PVISION | 51.9% |
+| 6 | Astralis | 51.8% | | 14 | Imperial | 33.7% |
+| 7 | The MongolZ | 59.4% | | 15 | Lynn Vision | 31.9% |
+| 8 | MIBR | 44.8% | | 16 | 100 Thieves | 39.8% |
+
+Best ballot for P(≥5) (B):
+- 3-0: **FUT, The MongolZ**
+- Advance: **Nemiga, G2, THE ONE, Natus Vincere, Ninjas in Pyjamas, PVISION**
+- 0-3: **FlyQuest, Lynn Vision**
+- P(≥5 correct) = **20.4%**, expected correct 3.36. P(exactly k): 1: 7%,
+  2: 20%, 3: 28%, 4: 24%, 5: 14%, 6: 5%, 7: 1%.
+- The ballot with the most expected correct picks (A: 3-0 FUT, G2; advance
+  Nemiga, THE ONE, NAVI, MongolZ, NiP, PVISION; 0-3 Imperial, Lynn Vision)
+  scores 19.9%. B pairs picks that meet in round 1: FUT (3-0) plays FlyQuest
+  (0-3), The MongolZ (3-0) plays Lynn Vision (0-3). Each of those round-1 wins
+  helps both picks, and with expected correct picks below 5, linked picks
+  raise the chance of 5+ (docs/concepts/pickem-objective.md).
+
+**More simulations, what they change:** the 100,000-simulation run chose the
+same ballot (20.7% on its own fresh simulations). The sampling error of
+P(≥5) falls from about ±0.13 to ±0.04 points; the model's own error is far
+larger, so the extra simulations confirm the choice rather than improve it.
+
+**Caveats:**
+1. **No November results except Stage 1.** The HLTV file with the Stage 1
+   teams' results of 2-19 November is on the PC (Step 9b), and the invited
+   teams' November matches were never collected. Invited teams' newest
+   results here are from 26 October to 1 November.
+2. **Invited teams' rosters are Valve's 2026-11-02 lineups,** not checked
+   against the event. (A changed player doesn't change the prediction unless
+   3+ change: player ratings aren't in the model.)
+3. **Stage 1 results come from search summaries,** checked for consistency by
+   the rules-engine replay; one series score (Chinggis-GOSH) is unknown, which
+   doesn't matter to the model.
+4. About 1 chance in 5 for 5+ correct: Stage 2 is even closer than Stage 1.
+
+**Before the lock:** check the in-game Pick'Em teams (and rosters if
+possible). For a more complete version, run the same command on the PC,
+where the HLTV November file is added automatically:
+`python scripts/run_stage.py data/events/singapore-2026-stage2.json --sims 1000000 --confirm-sims 1000000`
+(after `python scripts/fit_final_only.py` if model_v1.json is missing there).
+
+---
+
 ## Open questions for the user (answer whenever you review)
 
 1. ~~Confirm the Stage 1 bracket~~ Done: Step 6d.
@@ -1031,8 +1133,8 @@ Then re-run `run_stage.py`.
   Steps 7b and 7c.
 - ~~**Finalize**~~ Done: Step 9. Remaining: one roster re-check before the
   lock (2026-11-24 12:00 SGT), and a re-run only if a lineup changes.
-- **Stage 2:** once Stage 1 ends, a new event file with the 8 qualifiers
-  plus the Stage 2 invites, and the same pipeline.
+- ~~**Stage 2:** event file and prediction~~ Done: Step 10. Stage 3 the same
+  way once Stage 2 ends (its file lists Stage 1 and Stage 2 as previous stages).
 - **Model v2 ideas from Step 6:** a proper Glicko-style uncertainty (the
   new-team boost and forgetting after breaks were the strongest settings);
   re-test roster resets as more data arrives (they leaned positive); event

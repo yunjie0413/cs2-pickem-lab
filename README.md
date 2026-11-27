@@ -88,6 +88,15 @@ python scripts/eval_baseline.py
 python -m pytest
 ```
 
+Stage 2 (and later stages): the event file lists `previous_stages`, whose
+results feed the ratings. In an environment without `data/processed/model_v1.json`,
+re-create the settled model quickly with `python scripts/fit_final_only.py`.
+More simulations: `--sims 1000000 --confirm-sims 1000000`.
+
+```bash
+python scripts/run_stage.py data/events/singapore-2026-stage2.json --sims 1000000 --confirm-sims 1000000
+```
+
 ## Reading the project record
 
 - [docs/JOURNAL.md](docs/JOURNAL.md): every step in order, with results and open questions. **Start here.**
