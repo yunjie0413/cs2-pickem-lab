@@ -1091,6 +1091,23 @@ Best ballot for P(≥5) (B):
   helps both picks, and with expected correct picks below 5, linked picks
   raise the chance of 5+ (docs/concepts/pickem-objective.md).
 
+**Check asked by the user: FlyQuest and Lynn Vision can meet, so why both for 0-3?**
+(400,000 simulations with match logs.) They don't automatically meet after
+both lose round 1: the 0-1 pool is paired highest seed v lowest seed, so in
+the usual case FlyQuest (9) plays 100 Thieves (16) and Lynn Vision (15) plays
+NiP (10). Both lose round 1 in 38.1% of stages; they then meet in round 2 only
+10.1% of the time (4.7% overall), in round 3 7.9%, at any point 20.3%. Each
+meeting makes "both 0-3" impossible: both 0-3 in 2.16% of stages, against 3.90%
+if they never affected each other. The simulator already applies the real
+pairings, so this cost is priced in. It is offset by the links to the 3-0
+picks: P(FUT 3-0) is 25.5%, but 39.2% when FlyQuest goes 0-3; P(The MongolZ
+3-0) is 16.6%, but 27.2% when Lynn Vision goes 0-3. Net effect, with the rest
+of ballot B fixed: FlyQuest + Lynn Vision 20.46%, Imperial + Lynn Vision 20.44%
+(a tie within simulation noise; Imperial gives slightly more expected correct
+picks, 3.367 v 3.356, and both 0-3 picks right 2.84% v 2.16%), FlyQuest +
+Imperial 19.67%. So the second 0-3 slot is a toss-up between FlyQuest and
+Imperial.
+
 **More simulations, what they change:** the 100,000-simulation run chose the
 same ballot (20.7% on its own fresh simulations). The sampling error of
 P(≥5) falls from about ±0.13 to ±0.04 points; the model's own error is far
