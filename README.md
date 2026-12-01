@@ -91,10 +91,10 @@ python -m pytest
 Stage 2 (and later stages): the event file lists `previous_stages`, whose
 results feed the ratings. In an environment without `data/processed/model_v1.json`,
 re-create the settled model quickly with `python scripts/fit_final_only.py`.
-More simulations: `--sims 1000000 --confirm-sims 1000000`.
+It simulates until the answer is settled (decision 0009); `--tol 0.001` asks for ± 0.1 points.
 
 ```bash
-python scripts/run_stage.py data/events/singapore-2026-stage2.json --sims 1000000 --confirm-sims 1000000
+python scripts/run_stage.py data/events/singapore-2026-stage3.json
 ```
 
 ## Website

@@ -1,7 +1,7 @@
 // CS2 Pick'Em Lab - page logic. Data: data/manifest.json + one JSON per stage
 // (scripts/export_site_data.py). Heavy work runs in js/worker.js.
 import {
-  N, SwissState, pairKey, isBestOfThree, recordCode, LABEL, toFlat, modelMatrices, coinFlipMatrices, sigmoid,
+  N, SwissState, pairKey, isBestOfThree, recordCode, LABEL, toFlat, modelMatrices, coinFlipMatrices, sigmoid, mapFromBo3,
 } from './engine.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -142,8 +142,20 @@ function renderMethodList() {
     return `<label><input type="checkbox" name="method" value="${id}" ${on ? 'checked' : ''}>
       <span><b>${esc(m.label)}</b><span class="desc">${esc(desc)}</span></span></label>`;
   }).join('');
+  renderOddsExplainer();
   $('#method-defs').innerHTML = Object.entries(METHODS).map(([id, m]) =>
     `<dt>${esc(m.label)}</dt><dd>${esc(m.description || stage.methods[id]?.description || '')}</dd>`).join('');
+}
+
+function renderOddsExplainer() {
+  const p = stage.methods.model_v1.params;
+  const bo3 = (gap) => sigmoid(p.bo3_scale * p.blend_own * p.ln10_400 * gap);
+  const ex = [50, 100, 200, 300].map((g) => `${g} points ahead: ${pct(bo3(g), 0)} in a BO3, ${pct(mapFromBo3(bo3(g)), 0)} in a BO1`).join('; ');
+  $('#odds-explainer').textContent = `Model v1 gives every team a rating. A match's chance comes from the rating gap (and a little from the VRS points gap). With equal VRS points: ${ex}. `
+    + 'BO3: how steeply the chance rises with the rating gap was fitted on 2,023 real LAN best-of-three matches between top-50 teams (the steepness under which their actual '
+    + 'winners were most likely); on 1,440 test matches it had never seen, favourites given 55-70% won within about 2 points of that. BO1: there are too few real best-of-ones to fit separately (300), so the BO1 chance is the chance p of '
+    + 'winning one map, chosen so that winning two maps before losing two, p × p × (3 − 2p), equals the BO3 chance. On those 300 real BO1s this predicted as well as tuning them directly. '
+    + 'A best-of-one is closer to a coin flip: a 75% BO3 favourite is only about a 67% BO1 favourite.';
 }
 
 function customRatings() {
@@ -192,11 +204,11 @@ function run() {
   if (complete) { $('#progress-text').textContent = 'This stage is finished: every result is known.'; return; }
   const methods = ids.map((id) => ({ id, label: METHODS[id].label, ...matricesFor(id) }));
   const settings = {
-    searchSims: Number($('#search-sims').value), confirmSims: Number($('#confirm-sims').value),
+    searchSims: Number($('#search-sims').value), tol: Number($('#tol').value), maxSims: Number($('#max-sims').value),
     seed: Number($('#seed').value) || 0, threshold: Math.min(10, Math.max(1, Number($('#threshold').value) || 5)),
     advanceIncludesPerfect: $('#adv-incl').checked, allBo3: stage.format === 'all_bo3', fixed: known,
   };
-  store.set('pickem:settings', { searchSims: settings.searchSims, confirmSims: settings.confirmSims, seed: settings.seed });
+  store.set('pickem:settings', { searchSims: settings.searchSims, tol: settings.tol, maxSims: settings.maxSims, seed: settings.seed });
   if (worker) worker.terminate();
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   $('#run').disabled = true;
@@ -209,7 +221,8 @@ function run() {
     } else if (msg.type === 'result') {
       $('#run').disabled = false;
       $('#progress-bar').style.width = '100%';
-      $('#progress-text').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${settings.searchSims.toLocaleString()} + ${settings.confirmSims.toLocaleString()} simulated stages per method${known.length ? ` · ${known.length} known results used` : ''}.`;
+      const used = methods.map(({ id, label }) => `${label} ${msg.per[id].convergence.n.toLocaleString()}`).join(', ');
+      $('#progress-text').textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s. Fresh simulated stages used: ${used}${known.length ? ` · ${known.length} known results fixed` : ''}.`;
       result = { ...msg, methods, settings };
       renderOutput();
     } else if (msg.type === 'error') {
@@ -250,9 +263,17 @@ function renderOutput() {
       ? '<div class="alt">The same ballot also has the most expected correct picks.</div>'
       : `<div class="alt"><b>Most expected correct picks</b> (${r.bestE.expected.toFixed(2)}; chance of ${T}+ ${pct(r.bestE.p)}):<br>
          3-0 ${esc(r.bestE.ballot.perfect.map(teamName).join(', '))} · advance ${esc(r.bestE.ballot.advance.map(teamName).join(', '))} · 0-3 ${esc(r.bestE.ballot.winless.map(teamName).join(', '))}</div>`;
+    const c = r.convergence;
+    const others = c.maxEdge <= 0
+      ? 'every other shortlisted ballot is worse'
+      : `no other shortlisted ballot is more than ${(100 * c.maxEdge).toFixed(2)} points better`;
+    const conv = c.converged
+      ? `Settled after ${c.n.toLocaleString()} fresh simulated stages: the chance is known to ± ${(100 * c.margin).toFixed(2)} points, and ${others} (95% confidence).`
+      : `Stopped at the maximum, ${c.n.toLocaleString()} fresh simulated stages: the chance is known to ± ${(100 * c.margin).toFixed(2)} points, but ${c.rival ? `another ballot (3-0 ${esc(c.rival.ballot.perfect.map(teamName).join(', '))}; 0-3 ${esc(c.rival.ballot.winless.map(teamName).join(', '))}) could still be up to ${(100 * c.maxEdge).toFixed(2)} points better: treat the two as a tie` : 'it is not settled'}.`;
     return `<div class="ballot"><h3>${esc(METHODS[id].label)}</h3><div class="obj">Best chance of ${T}+ correct</div>${ballotBlock(r.bestP.ballot)}
       <div class="stats"><div class="stat"><div class="v">${pct(r.bestP.p)}</div><div class="l">chance of ${T}+ correct</div></div>
-      <div class="stat"><div class="v">${r.bestP.expected.toFixed(2)}</div><div class="l">expected correct</div></div></div>${alt}</div>`;
+      <div class="stat"><div class="v">${r.bestP.expected.toFixed(2)}</div><div class="l">expected correct</div></div></div>
+      <p class="muted small">${conv}</p>${alt}</div>`;
   }).join('');
 
   // Cross grading
@@ -270,6 +291,7 @@ function renderOutput() {
       <td class="num">${pct(avg)}</td></tr>`;
   }).join('')}</tbody>`;
 
+  $('#cross-note').textContent = `Graded on the first ${result.crossN.toLocaleString()} fresh simulated stages of each method, so a cell can differ slightly from the cards above, which use all of that method's simulations.`;
   // Where each method puts every team (its best-chance ballot)
   const slotOf = (b, t) => (b.perfect.includes(t) ? '3-0' : b.advance.includes(t) ? 'adv' : b.winless.includes(t) ? '0-3' : '');
   $('#agreement').innerHTML = `<thead><tr><th>Team</th>${cols.map((c) => `<th>${esc(METHODS[c].label)}</th>`).join('')}</tr></thead><tbody>${
@@ -355,7 +377,12 @@ async function init() {
   sel.value = manifest.stages.some((s) => s.id === wanted) ? wanted : manifest.current;
   sel.onchange = () => { store.set('pickem:stage', sel.value); loadStage(sel.value); };
   const st = store.get('pickem:settings', null);
-  if (st) { $('#search-sims').value = String(st.searchSims); $('#confirm-sims').value = String(st.confirmSims); $('#seed').value = String(st.seed); }
+  if (st) {
+    for (const [id, v] of [['#search-sims', st.searchSims], ['#tol', st.tol], ['#max-sims', st.maxSims], ['#seed', st.seed]]) {
+      if (v !== undefined && [...($(id).options || [])].some((o) => o.value === String(v))) $(id).value = String(v);
+      else if (id === '#seed' && v !== undefined) $(id).value = String(v);
+    }
+  }
   $('#rounds').addEventListener('click', onRoundsClick);
   $('#clear-manual').onclick = () => { store.del(manualKey()); renderRounds(); };
   $('#method-list').addEventListener('change', saveMethods);

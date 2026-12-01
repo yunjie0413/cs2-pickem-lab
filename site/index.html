@@ -59,19 +59,28 @@
         <legend>Simulations</legend>
         <label>To search ballots
           <select id="search-sims">
-            <option value="50000">50,000</option>
-            <option value="100000" selected>100,000</option>
-            <option value="200000">200,000</option>
-          </select>
-        </label>
-        <label>To grade them (fresh)
-          <select id="confirm-sims">
             <option value="100000">100,000</option>
             <option value="200000" selected>200,000</option>
-            <option value="500000">500,000</option>
-            <option value="1000000">1,000,000</option>
+            <option value="400000">400,000</option>
           </select>
         </label>
+        <label>Stop when settled to
+          <select id="tol">
+            <option value="0.005">± 0.5 points</option>
+            <option value="0.002" selected>± 0.2 points</option>
+            <option value="0.001">± 0.1 points</option>
+          </select>
+        </label>
+        <label>At most (fresh)
+          <select id="max-sims">
+            <option value="1000000">1,000,000</option>
+            <option value="3000000" selected>3,000,000</option>
+            <option value="5000000">5,000,000</option>
+          </select>
+        </label>
+        <p class="muted small">The best 30 ballots from the search are graded on fresh simulations, 100,000 at a time,
+          until the best one's chance is known to within the setting and no other is more than that much better (95%
+          confidence), or until the maximum.</p>
         <label>Random seed <input id="seed" type="number" value="2026" min="0" step="1"></label>
       </fieldset>
       <fieldset>
@@ -110,6 +119,7 @@
       <p class="muted">Rows are the ballots above; columns say whose simulations grade them. The diagonal is each method's
         own estimate. A ballot that scores well in every column is robust to which method is right.</p>
       <div class="table-scroll"><table id="cross" class="data"></table></div>
+      <p id="cross-note" class="muted small"></p>
       <h3>Where each method puts every team</h3>
       <div class="table-scroll"><table id="agreement" class="data compact"></table></div>
     </section>
@@ -146,11 +156,17 @@
           <li>A ballot's chance of 5+ is the share of simulated stages in which it gets 5 or more picks right. Picks that
             succeed together (e.g. a 3-0 pick and a 0-3 pick that meet in round 1) matter, so ballots are graded on whole
             simulated stages, not on each team separately.</li>
-          <li>About 40,000 candidate ballots (the most promising teams for each slot) are searched; the best 20 are
-            re-graded on fresh simulations, because the best of many noisy scores overstates itself.</li>
-          <li>More simulations shrink the random error of a chance like 35% (95% range about ±0.3 points at 100,000,
-            ±0.1 at 1,000,000); they don't make a method more accurate.</li>
+          <li>About 40,000 candidate ballots (the 6 likeliest teams for 3-0, the 6 likeliest for 0-3, the 10 likeliest
+            to advance) are scored on the search simulations; the best 30 are then graded on fresh ones.</li>
+          <li><b>When it stops.</b> Fresh simulations are added 100,000 at a time. After each batch it computes two numbers
+            for the leading ballot: how precisely its chance is known (95% margin of error, e.g. 35.2% ± 0.15) and how much
+            better any other shortlisted ballot could still be (95% upper bound, from the stages where the two ballots
+            score differently). It stops when both are within the setting (± 0.2 points by default), or at the maximum,
+            and then reports any ballot it couldn't separate as a tie. More simulations only remove randomness; they
+            don't make a method more accurate.</li>
         </ul>
+        <h3>What a match probability means here</h3>
+        <p id="odds-explainer" class="small"></p>
         <h3>Data and updates</h3>
         <p>The stages, teams, seeds and results come from the project's data files, exported by
           <code>scripts/export_site_data.py</code>. The site can't read HLTV or Liquipedia directly: browsers block such

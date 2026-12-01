@@ -1205,6 +1205,41 @@ Also new: `docs/STRATEGY.md`, the current strategy on one page.
 
 ---
 
+## 2026-12-01, Step 12: plain explanations, simulate until settled, merge to main
+
+**User feedback:** phrases like "best-of-three odds are calibrated on real
+matches; best-of-one odds are derived from them" carry no information on their
+own. `docs/STRATEGY.md` was rewritten with what each step does and example
+numbers (e.g. 100 rating points ahead = 59% to win a BO3, 56% a BO1), and the
+website's method descriptions and "What a match probability means here" now
+give the same numbers, computed from the model's settings by the exporter and
+the page.
+
+**Simulate until settled** (decision 0009; user's request). Instead of a fixed
+number of simulations: search 200,000 stages, keep the best 30 ballots, grade
+them on fresh stages 100,000 at a time, and stop once the leader's chance is
+known to ± 0.2 points and no other ballot can be more than 0.2 points better
+(both 95%), or at 5,000,000 (website: 3,000,000). Same rule in Python
+(`adaptive_grade`) and the site (`adaptiveGrade`); tests check that the batched
+numbers equal grading everything at once and that it stops at the cap.
+
+- Stage 3 (Python): settled after 300,000 fresh stages, 69 s in total (the
+  fixed 1M + 1M run took 4 min 51 s). Same ballot: 3-0 Vitality, Spirit ·
+  advance MOUZ, FURIA, Aurora, BETBOOM, Falcons, FUT · 0-3 Astralis, 100
+  Thieves; **35.1% ± 0.17**.
+- Website, three methods at default settings: 32 s; Model v1 settled at 300,000,
+  VRS points and coin flip at 200,000.
+- The website settled on 3-0 Vitality + FURIA instead. Both runs only guarantee
+  "within 0.2 points of the best": on the same 2,000,000 stages, Vitality +
+  Spirit 35.20%, Vitality + FURIA 35.04%, MOUZ + Vitality 34.84%. The difference
+  between the first two, 0.16 ± 0.07 points, is real but below the tolerance.
+  **Pick Vitality + Spirit.**
+
+**Merged `rebuild` into `main`** at the user's request, so the GitHub Pages
+workflow publishes `site/`.
+
+---
+
 ## Open questions for the user (answer whenever you review)
 
 1. ~~Confirm the Stage 1 bracket~~ Done: Step 6d.

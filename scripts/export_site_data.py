@@ -20,13 +20,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pickem.baseline import matrices_from_points  # noqa: E402
+from pickem.baseline import elo_probability, map_from_bo3, matrices_from_points  # noqa: E402
 from pickem.model_v1 import LN10_400  # noqa: E402
 from pickem.predict import event_matrices, load_model, stage_inputs  # noqa: E402
 
@@ -96,17 +97,16 @@ def export_stage(path: Path) -> dict:
         "methods": {
             "model_v1": {
                 "label": "Model v1",
-                "description": ("Our own Elo-style rating from Valve's match history (and earlier stages of this "
-                                "Major), blended with VRS points; BO3 calibrated on real matches, BO1 from BO3 by "
-                                "independent maps."),
+                "description": model_description(
+                    cfg, bo3_scale,
+                    valve_match_count() + cfg.get("extra", 0) + (len(rec.inputs) if rec is not None else 0)),
                 "p_bo1": rounded(p1), "p_bo3": rounded(p3),
                 "params": {"blend_own": cfg["blend"]["own"], "blend_vrs": cfg["blend"]["vrs"],
                            "bo3_scale": bo3_scale, "ln10_400": LN10_400},
             },
             "baseline": {
                 "label": "VRS points",
-                "description": (f"Baseline 0: Valve's VRS points on the Elo curve with the scale refitted on past "
-                                f"top-50 matches ({BASELINE_SCALE:g}); read as BO3, BO1 by independent maps."),
+                "description": vrs_description(),
                 "p_bo1": rounded(b1), "p_bo3": rounded(b3),
                 "params": {"scale": BASELINE_SCALE},
             },
@@ -115,6 +115,33 @@ def export_stage(path: Path) -> dict:
         "sources": event.get("verification_notes", []) + event.get("results_sources", []),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
+
+
+def _examples(bo3_chance) -> str:
+    parts = []
+    for gap in (100, 200):
+        q = bo3_chance(gap)
+        parts.append(f"{gap} points ahead wins {q:.0%} of BO3s and {map_from_bo3(q):.0%} of BO1s")
+    return "; ".join(parts)
+
+
+def model_description(cfg: dict, bo3_scale: float, n_matches: int) -> str:
+    w = cfg["blend"]["own"]
+    chance = lambda gap: 1 / (1 + math.exp(-bo3_scale * w * LN10_400 * gap))
+    return (f"Our own rating for every team, from replaying {n_matches:,} past matches in date order (the winner "
+            f"takes rating points from the loser, more for an upset), including this Major's earlier stages. "
+            f"With equal VRS points, a team {_examples(chance)}.")
+
+
+def vrs_description() -> str:
+    chance = lambda gap: elo_probability(gap, 0, BASELINE_SCALE)
+    return (f"Valve's own VRS ranking points only, on an Elo curve refitted to past top-50 matches "
+            f"(scale {BASELINE_SCALE:g}): a team {_examples(chance)}.")
+
+
+def valve_match_count() -> int:
+    """Matches in data/processed/matches.csv (one header line)."""
+    return len((ROOT / "data/processed/matches.csv").read_text(encoding="utf-8").strip().splitlines()) - 1
 
 
 def last_valve_match() -> str:

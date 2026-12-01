@@ -1,69 +1,93 @@
 # The current strategy, on one page
 
-Last updated 2026-12-01 (before Singapore Stage 3). Details and evidence are in
-[JOURNAL.md](JOURNAL.md); reasons in [decisions/](decisions/).
+Last updated 2026-12-01 (before Singapore Stage 3). Evidence: [JOURNAL.md](JOURNAL.md);
+reasons: [decisions/](decisions/).
 
 ## Goal
-For each Swiss stage of a Major, choose the Pick'Em ballot (2 picks for 3-0, 6
-for "advances with 3-1 or 3-2", 2 for 0-3) with the **highest chance of 5 or
-more correct picks**. Five is what the Pick'Em rewards; more earns nothing
-extra ([decision 0002](decisions/0002-objective-p-at-least-5.md)).
+For each Swiss stage, choose the Pick'Em ballot (2 teams to finish 3-0, 6 to
+advance with 3-1 or 3-2, 2 to finish 0-3) that has the **highest chance of
+getting at least 5 of the 10 picks right**, because 5 is what the Pick'Em
+rewards. This is not always the ballot with the most correct picks on average
+([decision 0002](decisions/0002-objective-p-at-least-5.md)).
 
-## 1. Predict every possible match
-- **Model v1**: our own Elo-style rating, replayed over every match in Valve's
-  published match history (VRS snapshots), plus the HLTV results Valve's list
-  doesn't have yet (when collected on the PC), plus the earlier stages of the
-  same Major. New teams learn 16x faster at first; one match moves an
-  established team by at most 32 points.
-- Blended with Valve's VRS points (weights 0.581 own / 0.093 VRS), fitted on
-  past matches.
-- **BO3** probabilities calibrated on real LAN BO3s (scale 1.11). **BO1** comes
-  from the BO3 probability by independent maps: a 60% BO3 favourite is about a
-  56-57% BO1 favourite.
-- **No extra factors.** Region strength, faster learning after breaks, roster
-  resets, LAN weighting, per-team curves, player ratings, map pools and extra
-  strength spread were all tested on held-out matches; none passed the 2
-  standard-error bar ([0005](decisions/0005-model-v1-factors.md),
-  [0007](decisions/0007-backward-elimination.md)).
-- Evidence: on 1,440 matches it never saw, Model v1 beats Valve's points by
-  0.011 log loss per match (3.2 standard errors). Real but modest.
+## Step 1: a chance for every possible match
+Every team gets a **rating**: a number such as 2,100. It comes from replaying
+about 26,700 past matches in date order (Valve's published results since
+February 2024, plus this Major's earlier stages). After each match the winner
+takes rating points from the loser: up to 32 for an established team, more for
+an upset, and up to 16 times as many for a team with few matches, so new teams
+find their level quickly.
 
-## 2. Simulate the whole stage
-- Valve's Swiss rules exactly: round 1 seed i v i+8, Buchholz tiebreaks, no
-  rematches, the round 4-5 priority table; BO1 except deciders, or **every
-  match BO3** when a stage uses that (Singapore Stage 3).
-- Results already played are fixed; the rest is simulated. 100,000 stages is
-  enough (±0.3 points); 1,000,000 narrows the random error to ±0.1 but doesn't
-  make the model more accurate.
+**Best-of-three chance.** The rating gap between two teams becomes a chance by a
+fixed curve (plus a small contribution from the gap in Valve's VRS points).
+With equal VRS points:
 
-## 3. Choose the ballot
-- Grade candidate ballots on whole simulated stages, so picks that succeed
-  together are counted correctly (a 3-0 pick and a 0-3 pick that meet in round
-  1 help each other).
-- Search about 40,000 candidates, re-grade the best 20 on fresh simulations
-  (the best of many noisy scores overstates itself).
-- Compare with the ballot that maximises expected correct picks. If the two
-  are within noise, either is fine; prefer fewer picks that can block each
-  other (Step 10: FlyQuest v Imperial for 0-3).
+| Rating gap | Wins a BO3 | Wins a BO1 |
+|---|---|---|
+| 0 | 50% | 50% |
+| 100 | 59% | 56% |
+| 200 | 68% | 62% |
+| 300 | 75% | 68% |
 
-## 4. Keep the data current before each stage
-1. Record the finished stage's results in its event file; the replay test
-   (`tests/test_event_results.py`) must pass. It checks every pairing against
-   the rules and the next stage's seeds 9-16.
-2. Build the next stage's event file: invited teams are seeds 1-8 by VRS;
-   qualifiers 9-16 by their final seed in the stage before.
-3. Run `python scripts/run_stage.py <event file> --sims 1000000 --confirm-sims 1000000`,
-   or open the website and compare methods.
+How steep that curve is was **fitted on 2,023 real LAN best-of-three matches
+between top-50 teams**: the steepness under which those matches' actual
+winners were most likely (Step 6b). On 1,440 later matches the model had never
+seen, favourites it gave 55-70% won within about 2 points of that (Step 9).
+
+**Best-of-one chance.** There were only 300 real LAN best-of-ones, too few to fit
+their own curve. So a BO1 chance is worked out from the BO3 chance: if a team
+wins each map with chance p, it wins a best-of-three with chance
+p × p × (3 − 2p). The BO1 chance is the p that gives the BO3 chance in the
+table, e.g. 59% → 56%. On the 300 real BO1s this predicted as well as fitting
+them directly (log loss 0.6684 v 0.6681). The effect: upsets are more likely
+in BO1s, which are 20 of the 33 matches in Stages 1-2; Stage 3 has none.
+
+**Nothing else is added.** Region strength, faster learning after breaks,
+lineup-change resets, LAN weighting, per-team curves, player ratings, map pools
+and extra randomness per team were each tested on matches the model hadn't
+seen; none improved predictions clearly enough (by 2 standard errors) to keep.
+
+**How good is it?** On those 1,440 unseen matches between top-50 teams the
+favourite won 60.8% of the time. Model v1's log loss was 0.6538, Valve's VRS
+points 0.6648, a coin flip 0.6931 (lower is better): better than VRS by 0.011
+per match, 3.2 standard errors.
+
+## Step 2: play the stage many times
+A simulated stage plays all 33 matches by Valve's rules: round 1 is seed 1 v 9,
+2 v 10 … 8 v 16; later rounds pair teams with the same record, highest seed
+against lowest, using Buchholz (the summed wins minus losses of each team's
+past opponents) and avoiding rematches. Matches already played keep their real
+result.
+
+## Step 3: find the ballot
+1. **Search.** On 200,000 simulated stages, score about 40,000 candidate ballots
+   (the 6 likeliest teams for 3-0, the 6 likeliest for 0-3, the 10 likeliest to
+   advance) by the share of stages in which they get 5+ right. Keep the best 30.
+2. **Grade until settled** ([decision 0009](decisions/0009-simulate-until-settled.md)).
+   Grade those 30 on fresh simulated stages, 100,000 at a time. After each batch,
+   compute (a) how precisely the leader's chance is known, e.g. 35.1% ± 0.17
+   points (95% confidence), and (b) how much better any other ballot could
+   still be. Stop when both are within 0.2 points, or at 5,000,000 stages.
+   Stage 3 settled after 300,000.
+3. Also report the ballot with the most correct picks on average. When the two
+   differ by less than 0.2 points they are a tie; prefer the one whose picks
+   block each other less (Step 10: two 0-3 picks who can meet each other).
+
+## Step 4: before every stage
+1. Record the finished stage's results; `tests/test_event_results.py` replays
+   them and checks every pairing and the next stage's seeds 9-16.
+2. Build the next stage: invited teams are seeds 1-8 in VRS order; qualifiers
+   9-16 in their final order from the stage before.
+3. Run `python scripts/run_stage.py data/events/<stage>.json`, or use the website.
 
 ## What to expect
-Stage 1 and 2 ballots have about a 20-25% chance of 5+ correct; Stage 3 (all
-BO3, big gaps between invited teams and qualifiers) about 35%. Most stages are
-still more likely to fail than pass. So far: Stage 1 got 3 of 10, Stage 2 got
-6 of 10 (passed).
+Stages 1-2: about a 20-25% chance of 5+ correct. Stage 3 (all BO3; invited teams
+rated well above the qualifiers): about 35%. So far: Stage 1 got 3 of 10, Stage 2
+got 6 of 10 (passed).
 
 ## Known weak spots
-- Recent form: Valve's list ends at its last monthly snapshot; HLTV results fill
-  the gap only where collected (on the PC).
-- Rosters of invited teams aren't checked automatically.
-- Region strength is unresolved: it helped on cross-region matches in every
-  test but never cleared the bar.
+- Recent form: Valve's list ends at its last monthly snapshot (1 November for
+  this Major); newer results come in only where collected.
+- Invited teams' lineups aren't checked automatically.
+- Region strength: it helped on matches between regions in every test but
+  never clearly enough to keep.
