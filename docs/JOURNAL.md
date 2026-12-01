@@ -1134,6 +1134,77 @@ where the HLTV November file is added automatically:
 
 ---
 
+## 2026-12-01, Step 11: Stage 2 result, Stage 3 prediction, and the website (cloud session)
+
+**Stage 2 result.** Ballot B (Step 10) got **6 of 10: passed**. Right: FUT 3-0;
+Nemiga, THE ONE, Natus Vincere, NiP advanced; Lynn Vision 0-3. Wrong: The
+MongolZ (2-3), G2 (3-0, not an advance), PVISION (1-3), FlyQuest (2-3). Ballot A
+(3-0 FUT, G2; 0-3 Imperial, Lynn Vision) would have got 8. Final records: 3-0
+FUT, G2 · 3-1 THE ONE, NiP, Astralis · 3-2 Nemiga, Natus Vincere, 100 Thieves ·
+2-3 The MongolZ, MIBR, FlyQuest · 1-3 Liquid, Eternal Fire, PVISION · 0-3 Lynn
+Vision, Imperial.
+
+**Data** (web-search summaries again; sources in the event file). All 33
+results replay under the rules, including the priority-table rows chosen in
+rounds 4 and 5 to avoid rematches. Round-3 BO1 winners follow from the round-4
+pools. The replay test now covers both stages and checks each stage's final
+seeding against the next stage's seeds 9-16.
+
+**Stage 3** (`data/events/singapore-2026-stage3.json`). Invited (seeds 1-8,
+VRS order): MOUZ, Vitality, FURIA, Aurora, Spirit, BETBOOM, Falcons, Legacy.
+Qualifiers (seeds 9-16, final Stage 2 seed): FUT, G2, NiP, THE ONE, Astralis,
+Nemiga, 100 Thieves, Natus Vincere. All 8 reported round-1 pairings are seed i
+v i+8. **Every Stage 3 match is BO3** (several reports, following IEM Cologne
+2026), although Valve's published rulebook still says BO1 except deciders. The
+event file says `"format": "all_bo3"`, and the simulators (Python and the
+website) support it.
+
+**Prediction** (Model v1, 1,000,000 + 1,000,000 simulations; ratings include
+both earlier stages, 66 matches):
+
+| Seed | Team | Advance | | Seed | Team | Advance |
+|---|---|---|---|---|---|---|
+| 1 | MOUZ | 79.1% | | 9 | FUT | 54.1% |
+| 2 | Vitality | 83.8% | | 10 | G2 | 33.4% |
+| 3 | FURIA | 73.8% | | 11 | Ninjas in Pyjamas | 33.9% |
+| 4 | Aurora | 63.7% | | 12 | THE ONE | 30.7% |
+| 5 | Spirit | 74.8% | | 13 | Astralis | 28.0% |
+| 6 | BETBOOM | 50.6% | | 14 | Nemiga | 35.4% |
+| 7 | Falcons | 70.4% | | 15 | 100 Thieves | 18.1% |
+| 8 | Legacy | 32.3% | | 16 | Natus Vincere | 37.8% |
+
+- Best for P(≥5) (B): 3-0 **Vitality, Spirit** · advance **MOUZ, FURIA, Aurora,
+  BETBOOM, Falcons, FUT** · 0-3 **Astralis, 100 Thieves**. P(≥5) = **35.2%**,
+  expected correct 3.97.
+- Most expected correct (A): 3-0 MOUZ, Vitality, with Spirit to advance; same
+  otherwise. 34.8%, 3.99.
+- Higher than Stages 1-2 (20-25%) because every match is BO3 and the invited
+  teams are rated well above the qualifiers.
+- Caveat: the invited teams' newest results are Valve's (to 1 November); the
+  qualifiers' ratings include 3 weeks of Major results. VRS-points ballots put
+  NiP at 0-3 instead of Astralis (website comparison).
+
+**The website** (decision 0008). `site/`: a static page that loads the current
+stage from `site/data/` (exported by `scripts/export_site_data.py`), replays
+the results so far by Valve's rules (the user can click winners to add
+results), and compares four methods (Model v1, VRS points, coin flip, custom
+ratings). For each it searches the best ballot for P(≥5) and for expected
+correct picks, then grades every ballot under every method. The engine is a
+JavaScript port of the Python and runs in a Web Worker: 7 Node tests (both
+stages replay, fast search = brute force, Model v1 numbers match Python),
+about 15 µs per simulated stage. Checked in headless Chromium: four methods
+in about 12 s at the default settings, no page errors, no sideways scrolling
+at phone width. On Stage 3 the site's Model v1 ballot with 1,000,000 grading
+simulations equals the Python one (35.3% v 35.2%).
+
+`.github/workflows/pages.yml` deploys `site/` to GitHub Pages on pushes to
+`main`, after running the engine tests. Publishing needs `rebuild` merged into
+`main` (user's decision; it replaces the old prototype site).
+
+Also new: `docs/STRATEGY.md`, the current strategy on one page.
+
+---
+
 ## Open questions for the user (answer whenever you review)
 
 1. ~~Confirm the Stage 1 bracket~~ Done: Step 6d.
@@ -1150,10 +1221,11 @@ where the HLTV November file is added automatically:
   Steps 7b and 7c.
 - ~~**Finalize**~~ Done: Step 9. Remaining: one roster re-check before the
   lock (2026-11-24 12:00 SGT), and a re-run only if a lineup changes.
-- ~~**Stage 2:** event file and prediction~~ Done: Step 10. Stage 3 the same
-  way once Stage 2 ends (its file lists Stage 1 and Stage 2 as previous stages).
+- ~~**Stage 2:** event file and prediction~~ Done: Step 10. ~~Stage 3~~ Done:
+  Step 11. Playoffs (single elimination, all BO3, final BO5) need their own
+  simulator and Pick'Em format.
 - **Model v2 ideas from Step 6:** a proper Glicko-style uncertainty (the
   new-team boost and forgetting after breaks were the strongest settings);
   re-test roster resets as more data arrives (they leaned positive); event
   strength from HLTV event names; map pools and player ratings from HLTV.
-- **Later:** Stages 2–3 and playoffs, a web page.
+- ~~**Later:** a web page~~ Done: Step 11 (site/).
