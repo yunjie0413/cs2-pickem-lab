@@ -1,0 +1,250 @@
+{
+  "event": "PGL Major Singapore 2026",
+  "stage": "Stage 3",
+  "status": "Built 2026-12-01 from web-search summaries (Liquipedia, HLTV and Wikipedia are blocked in the cloud session). Seeds follow the rulebook and all 8 reported round 1 pairings match seed i v i+8. Invited teams' rosters are Valve's 2026-11-02 lineups, not checked against the event",
+  "dates": "2026-12-02 to 2026-12-06 (several schedules, via search)",
+  "start_date": "2026-12-02",
+  "format": "all_bo3",
+  "format_note": "Every Stage 3 match is BO3 (Insider Gaming, Escore: 'Stage 3 onwards will have no Best of 1s', as at IEM Cologne 2026). Valve's published rulebook (commit 621b7d9) still says BO1 except advancement and elimination matches; the reports of the actual event are followed here",
+  "rules": "Valve Major Supplemental Rulebook, ValveSoftware/counter-strike_rules_and_regs @ 621b7d9",
+  "seeding_method": "Rulebook 'Stage Seeding', Stage 3: directly invited teams are seeds 1-8 by pre-event seed (VRS global standings, 2026-11-02, still the newest snapshot); the 8 teams advancing from Stage 2 are seeds 9-16 by their final Stage 2 seed (record, then Difficulty Score, then Stage 2 seed; checked by tests/test_event_results.py)",
+  "previous_stages": [
+    "data/events/singapore-2026-stage1.json",
+    "data/events/singapore-2026-stage2.json"
+  ],
+  "verification_notes": [
+    "Invited teams (Liquipedia/HLTV listings via search): MOUZ, Vitality, FURIA, Aurora, Spirit, BETBOOM, Falcons, Legacy.",
+    "Round 1 as reported (HLTV 'Stage 3 opening round matchups set', Liquipedia Stage 3 table, via search): MOUZ-FUT, Vitality-G2, FURIA-NiP, Aurora-THE ONE (1win), Spirit-Astralis, BETBOOM-Nemiga, Falcons-100 Thieves, Legacy-NAVI. This is exactly seed 1v9 ... 8v16 with the seeds below.",
+    "BETBOOM is a betting brand like 1win and BC.Game, so it may play under another name at this event; the model finds it by lineup."
+  ],
+  "teams": [
+    {
+      "seed": 1,
+      "name": "MOUZ",
+      "roster": [
+        "PR",
+        "Spinx",
+        "torzsi",
+        "xelex",
+        "xertioN"
+      ],
+      "vrs_global_rank": 1,
+      "vrs_points": 1960,
+      "invited": true
+    },
+    {
+      "seed": 2,
+      "name": "Vitality",
+      "roster": [
+        "flameZ",
+        "jL",
+        "mezii",
+        "ropz",
+        "ZywOo"
+      ],
+      "vrs_global_rank": 2,
+      "vrs_points": 1922,
+      "invited": true
+    },
+    {
+      "seed": 3,
+      "name": "FURIA",
+      "roster": [
+        "FalleN",
+        "KSCERATO",
+        "molodoy",
+        "YEKINDAR",
+        "yuurih"
+      ],
+      "vrs_global_rank": 3,
+      "vrs_points": 1912,
+      "invited": true
+    },
+    {
+      "seed": 4,
+      "name": "Aurora",
+      "roster": [
+        "Jimpphat",
+        "kyxsan",
+        "Wicadia",
+        "woxic",
+        "XANTARES"
+      ],
+      "vrs_global_rank": 4,
+      "vrs_points": 1860,
+      "invited": true
+    },
+    {
+      "seed": 5,
+      "name": "Spirit",
+      "roster": [
+        "donk",
+        "magixx",
+        "sh1ro",
+        "tN1R",
+        "zont1x"
+      ],
+      "vrs_global_rank": 5,
+      "vrs_points": 1842,
+      "invited": true
+    },
+    {
+      "seed": 6,
+      "name": "BETBOOM",
+      "roster": [
+        "Boombl4",
+        "d1Ledez",
+        "Magnojez",
+        "S1ren",
+        "zorte"
+      ],
+      "vrs_global_rank": 6,
+      "vrs_points": 1786,
+      "invited": true
+    },
+    {
+      "seed": 7,
+      "name": "Falcons",
+      "roster": [
+        "karrigan",
+        "kyousuke",
+        "m0NESY",
+        "NiKo",
+        "TeSeS"
+      ],
+      "vrs_global_rank": 7,
+      "vrs_points": 1764,
+      "invited": true
+    },
+    {
+      "seed": 8,
+      "name": "Legacy",
+      "roster": [
+        "arT",
+        "dumau",
+        "latto",
+        "n1ssim",
+        "try"
+      ],
+      "vrs_global_rank": 9,
+      "vrs_points": 1662,
+      "invited": true
+    },
+    {
+      "seed": 9,
+      "name": "FUT",
+      "roster": [
+        "cmtry",
+        "dem0n",
+        "dziugss",
+        "Krabeni",
+        "xfl0ud"
+      ],
+      "vrs_global_rank": 8,
+      "vrs_points": 1721,
+      "stage2_record": "3-0"
+    },
+    {
+      "seed": 10,
+      "name": "G2",
+      "roster": [
+        "HeavyGod",
+        "huNter-",
+        "MATYS",
+        "NertZ",
+        "r1nkle"
+      ],
+      "vrs_global_rank": 11,
+      "vrs_points": 1616,
+      "stage2_record": "3-0"
+    },
+    {
+      "seed": 11,
+      "name": "Ninjas in Pyjamas",
+      "vrs_global_rank": 15,
+      "vrs_points": 1564,
+      "roster": [
+        "adamb",
+        "Krimbo",
+        "sjuush",
+        "stavn",
+        "xKacpersky"
+      ],
+      "stage2_record": "3-1",
+      "stage1_record": "3-0"
+    },
+    {
+      "seed": 12,
+      "name": "THE ONE",
+      "org_name": "1win",
+      "roster": [
+        "ArtFr0st",
+        "Ax1Le",
+        "BELCHONOKK",
+        "fame",
+        "nafany"
+      ],
+      "vrs_global_rank": 12,
+      "vrs_points": 1598,
+      "stage2_record": "3-1"
+    },
+    {
+      "seed": 13,
+      "name": "Astralis",
+      "roster": [
+        "jabbi",
+        "phzy",
+        "ryu",
+        "siuhy",
+        "Staehr"
+      ],
+      "vrs_global_rank": 14,
+      "vrs_points": 1572,
+      "stage2_record": "3-1"
+    },
+    {
+      "seed": 14,
+      "name": "Nemiga",
+      "roster": [
+        "KaiR0N-",
+        "khaN",
+        "robo",
+        "syph0",
+        "Xant3r"
+      ],
+      "vrs_global_rank": 10,
+      "vrs_points": 1650,
+      "stage2_record": "3-2"
+    },
+    {
+      "seed": 15,
+      "name": "100 Thieves",
+      "vrs_global_rank": 23,
+      "vrs_points": 1511,
+      "roster": [
+        "device",
+        "Gizmy",
+        "poiii",
+        "rain",
+        "sirah"
+      ],
+      "stage2_record": "3-2",
+      "stage1_record": "3-2"
+    },
+    {
+      "seed": 16,
+      "name": "Natus Vincere",
+      "roster": [
+        "Aleksib",
+        "b1t",
+        "iM",
+        "makazze",
+        "w0nderful"
+      ],
+      "vrs_global_rank": 13,
+      "vrs_points": 1589,
+      "stage2_record": "3-2"
+    }
+  ],
+  "completed_matches": []
+}

@@ -168,8 +168,12 @@ def simulate_stage(
     rng: random.Random,
     fixed: Mapping[tuple[int, int], int] | None = None,
     log: list | None = None,
+    all_bo3: bool = False,
 ) -> list[int]:
     """Play one full Swiss stage and return each team's result code.
+
+    all_bo3: every match is a BO3 (Stage 3 at recent Majors, e.g. Singapore
+        2026) instead of the rulebook's BO1-except-deciders.
 
     p_bo1 / p_bo3: P(row team beats column team) in a BO1 / BO3.
     fixed: results that already happened, keyed by (lower index, higher index)
@@ -182,7 +186,7 @@ def simulate_stage(
     while not state.is_finished():
         rnd = state.rounds_played + 1
         for a, b in state.next_pairings():
-            bo3 = is_best_of_three(state.wins[a], state.losses[a])
+            bo3 = all_bo3 or is_best_of_three(state.wins[a], state.losses[a])
             key = (a, b) if a < b else (b, a)
             if fixed is not None and key in fixed:
                 winner = fixed[key]

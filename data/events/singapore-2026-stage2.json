@@ -1,7 +1,7 @@
 {
   "event": "PGL Major Singapore 2026",
   "stage": "Stage 2",
-  "status": "Built 2026-11-27 from web-search summaries; Liquipedia, HLTV and Wikipedia could not be opened from the cloud session (network policy). Seeds and all 8 round 1 pairings check out (notes below); invited teams' rosters are Valve's 2026-11-02 lineups and were not checked against the event",
+  "status": "COMPLETED 2026-12-01. Field and seeds built 2026-11-27 (all 8 round 1 pairings matched); results added 2026-12-01 from web-search summaries of match reports; every pairing in rounds 2-5 is reproduced by the rules engine from the earlier results (tests/test_event_results.py)",
   "dates": "2026-11-28 to 2026-12-01 (HLTV event page, via search)",
   "start_date": "2026-11-28",
   "rules": "Valve Major Supplemental Rulebook, ValveSoftware/counter-strike_rules_and_regs @ 621b7d9",
@@ -243,5 +243,340 @@
       "stage1_record": "3-2"
     }
   ],
-  "completed_matches": []
+  "completed_matches": [
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "FUT",
+      "b": "FlyQuest",
+      "winner": "FUT",
+      "score": "13-10"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "Nemiga",
+      "b": "Ninjas in Pyjamas",
+      "winner": "Ninjas in Pyjamas",
+      "score": "13-7"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "G2",
+      "b": "Liquid",
+      "winner": "G2",
+      "score": "13-8"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "THE ONE",
+      "b": "Eternal Fire",
+      "winner": "THE ONE",
+      "score": "13-10"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "Natus Vincere",
+      "b": "PVISION",
+      "winner": "Natus Vincere",
+      "score": "13-10"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "Astralis",
+      "b": "Imperial",
+      "winner": "Astralis",
+      "score": "13-9"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "The MongolZ",
+      "b": "Lynn Vision",
+      "winner": "The MongolZ",
+      "score": "13-9"
+    },
+    {
+      "round": 1,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "MIBR",
+      "b": "100 Thieves",
+      "winner": "100 Thieves",
+      "score": "13-11"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "FUT",
+      "b": "100 Thieves",
+      "winner": "FUT",
+      "score": "won (score not found)"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "G2",
+      "b": "Ninjas in Pyjamas",
+      "winner": "G2",
+      "score": "13-10"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "THE ONE",
+      "b": "The MongolZ",
+      "winner": "THE ONE",
+      "score": "13-10 Mirage"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "Natus Vincere",
+      "b": "Astralis",
+      "winner": "Astralis",
+      "score": "13-11"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "Nemiga",
+      "b": "Lynn Vision",
+      "winner": "Nemiga",
+      "score": "13-1"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "MIBR",
+      "b": "Imperial",
+      "winner": "MIBR",
+      "score": "16-14"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "FlyQuest",
+      "b": "PVISION",
+      "winner": "FlyQuest",
+      "score": "16-14"
+    },
+    {
+      "round": 2,
+      "date": "2026-11-28",
+      "best_of": 1,
+      "a": "Liquid",
+      "b": "Eternal Fire",
+      "winner": "Liquid",
+      "score": "19-17"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 3,
+      "a": "FUT",
+      "b": "Astralis",
+      "winner": "FUT",
+      "score": "2-0 (Dust2 13-11, Mirage 13-9)"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 3,
+      "a": "G2",
+      "b": "THE ONE",
+      "winner": "G2",
+      "score": "2-0 (Dust2 13-6, Inferno 13-9)"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 3,
+      "a": "Eternal Fire",
+      "b": "Lynn Vision",
+      "winner": "Eternal Fire",
+      "score": "2-0 (Ancient 13-3, Dust2 13-2)"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 3,
+      "a": "PVISION",
+      "b": "Imperial",
+      "winner": "PVISION",
+      "score": "2-1"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 1,
+      "a": "MIBR",
+      "b": "Ninjas in Pyjamas",
+      "winner": "Ninjas in Pyjamas",
+      "score": "winner inferred from round 4 pools"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 1,
+      "a": "Nemiga",
+      "b": "100 Thieves",
+      "winner": "Nemiga",
+      "score": "winner inferred from round 4 pools"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 1,
+      "a": "Natus Vincere",
+      "b": "Liquid",
+      "winner": "Natus Vincere",
+      "score": "winner inferred from round 4 pools"
+    },
+    {
+      "round": 3,
+      "date": "2026-11-29",
+      "best_of": 1,
+      "a": "The MongolZ",
+      "b": "FlyQuest",
+      "winner": "The MongolZ",
+      "score": "winner inferred from round 4 pools"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-30",
+      "best_of": 3,
+      "a": "Nemiga",
+      "b": "THE ONE",
+      "winner": "THE ONE",
+      "score": "2-1"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-30",
+      "best_of": 3,
+      "a": "Astralis",
+      "b": "The MongolZ",
+      "winner": "Astralis",
+      "score": "2-1"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-30",
+      "best_of": 3,
+      "a": "Natus Vincere",
+      "b": "Ninjas in Pyjamas",
+      "winner": "Ninjas in Pyjamas",
+      "score": "2-1"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-30",
+      "best_of": 3,
+      "a": "MIBR",
+      "b": "Liquid",
+      "winner": "MIBR",
+      "score": "2-0"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-30",
+      "best_of": 3,
+      "a": "PVISION",
+      "b": "100 Thieves",
+      "winner": "100 Thieves",
+      "score": "2-0"
+    },
+    {
+      "round": 4,
+      "date": "2026-11-30",
+      "best_of": 3,
+      "a": "FlyQuest",
+      "b": "Eternal Fire",
+      "winner": "FlyQuest",
+      "score": "2-1"
+    },
+    {
+      "round": 5,
+      "date": "2026-12-01",
+      "best_of": 3,
+      "a": "Nemiga",
+      "b": "MIBR",
+      "winner": "Nemiga",
+      "score": "2-0"
+    },
+    {
+      "round": 5,
+      "date": "2026-12-01",
+      "best_of": 3,
+      "a": "FlyQuest",
+      "b": "100 Thieves",
+      "winner": "100 Thieves",
+      "score": "2-1 (Cache 13-5, Dust2 10-13, Ancient 13-1)"
+    },
+    {
+      "round": 5,
+      "date": "2026-12-01",
+      "best_of": 3,
+      "a": "Natus Vincere",
+      "b": "The MongolZ",
+      "winner": "Natus Vincere",
+      "score": "2-1 (Cache 6-13, Nuke 19-17, Inferno 13-9)"
+    }
+  ],
+  "final_records": {
+    "3-0": [
+      "FUT",
+      "G2"
+    ],
+    "3-1": [
+      "THE ONE",
+      "Ninjas in Pyjamas",
+      "Astralis"
+    ],
+    "3-2": [
+      "Nemiga",
+      "Natus Vincere",
+      "100 Thieves"
+    ],
+    "2-3": [
+      "The MongolZ",
+      "MIBR",
+      "FlyQuest"
+    ],
+    "1-3": [
+      "Liquid",
+      "Eternal Fire",
+      "PVISION"
+    ],
+    "0-3": [
+      "Lynn Vision",
+      "Imperial"
+    ]
+  },
+  "results_sources": [
+    "Rounds 1-2: Hotspawn, Strafe, Dust2.in, Skinsmonkey (Day 1 reports, 2026-11-28)",
+    "Round 3: Strafe, eGamersWorld, esports.gg, TalkEsport (Day 2); round-3 BO1 winners inferred from the round-4 pools",
+    "Round 4: Strafe, Hotspawn, eGamersWorld, TalkEsport (Day 3)",
+    "Round 5: Hotspawn, Skinsmonkey (Day 4, 2026-12-01)",
+    "Liquipedia, HLTV and Wikipedia could not be opened from the cloud session (network policy)"
+  ]
 }

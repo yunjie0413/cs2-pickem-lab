@@ -114,12 +114,16 @@ def main():
         fixed[(min(a, b), max(a, b))] = w
 
     print(f"{event['event']} - {event['stage']}  [{event.get('status', '')}]")
+    if event.get("format") == "all_bo3":
+        print("Format: every match is BO3")
     print(f"Model: {model_label}\n")
 
     t0 = time.time()
-    search = simulate.run(teams, p_bo1, p_bo3, n_sims=args.sims, seed=args.seed, fixed=fixed, sampler=sampler)
+    all_bo3 = event.get("format") == "all_bo3"
+    search = simulate.run(teams, p_bo1, p_bo3, n_sims=args.sims, seed=args.seed, fixed=fixed, sampler=sampler,
+                          all_bo3=all_bo3)
     fresh = simulate.run(teams, p_bo1, p_bo3, n_sims=args.confirm_sims, seed=args.seed + 1, fixed=fixed,
-                         sampler=sampler)
+                         sampler=sampler, all_bo3=all_bo3)
     print(search.table())
     print(f"(simulation took {time.time() - t0:.1f}s)")
 

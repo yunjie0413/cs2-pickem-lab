@@ -111,3 +111,10 @@ def test_fixed_results_are_respected():
 def test_same_seed_same_result():
     p1, p3 = coin_flip_matrices()
     assert simulate_stage(p1, p3, random.Random(7)) == simulate_stage(p1, p3, random.Random(7))
+
+
+def test_all_bo3_format():
+    p1, p3 = coin_flip_matrices()
+    log = []
+    simulate_stage(p1, p3, random.Random(5), log=log, all_bo3=True)
+    assert len(log) == 33 and all(bo == 3 for *_, bo, _ in log)

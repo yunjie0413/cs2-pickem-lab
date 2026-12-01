@@ -58,6 +58,7 @@ def run(
     seed: int = 0,
     fixed: Mapping[tuple[int, int], int] | None = None,
     sampler: Sampler | None = None,
+    all_bo3: bool = False,
 ) -> SimulationResult:
     """Simulate ``n_sims`` stages. Same inputs + same seed = identical output.
 
@@ -74,5 +75,5 @@ def run(
         if sampler is not None:
             a, b = sampler(np_rng)
             p1, p3 = np.asarray(a).tolist(), np.asarray(b).tolist()
-        codes[s] = simulate_stage(p1, p3, rng, fixed)
+        codes[s] = simulate_stage(p1, p3, rng, fixed, all_bo3=all_bo3)
     return SimulationResult(list(teams), codes)
