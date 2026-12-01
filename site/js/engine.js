@@ -336,6 +336,81 @@ export function bestThreshold(g, { kP = 6, kW = 6, kA = 10, top = 20, onProgress
   return results.slice(0, top).map((r) => ({ ballot: makeBallot(r.P, r.A, r.W), p: r.p }));
 }
 
+// ---------------------------------------------------------------- grading until settled
+const COL = { 3: 0, 2: 1, 1: 2, '-1': 3, '-2': 4, '-3': 5 };
+
+// Grade candidate ballots on fresh simulations, one batch at a time, until the answer is settled
+// (the same rule as adaptive_grade in pickem/ballot.py). After each batch, with L the ballot with
+// the highest chance p_L of reaching the threshold:
+//   margin  = 1.96 * sqrt(p_L (1 - p_L) / n): the leader's chance is known to +/- margin (95%);
+//   maxEdge = max over the other ballots k of (p_k - p_L) + 1.96 * SE(p_k - p_L), with the SE of
+//             the paired difference on the same simulated stages: how much better than the
+//             leader any other ballot could still be (95%).
+// Stops when both are <= tol (after minSims), or at maxSims. nextBatch(size) returns fresh codes.
+// keep: also return the first `keep` simulated stages (for grading other methods' ballots).
+export function adaptiveGrade(ballots, nextBatch, {
+  batch = 100000, tol = 0.002, minSims = 200000, maxSims = 3000000, rules = DEFAULT_RULES, keep = 0, onBatch = null,
+} = {}) {
+  const K = ballots.length;
+  const passes = new Float64Array(K), hitSum = new Float64Array(K), joint = new Float64Array(K * K);
+  const dist = Array.from({ length: K }, () => new Float64Array(11));
+  const counts = Array.from({ length: N }, () => new Float64Array(6));
+  const x = new Uint8Array(K);
+  const kept = keep > 0 ? new Int8Array(keep * N) : null;
+  let keptN = 0, n = 0;
+  const history = [];
+  for (;;) {
+    const codes = nextBatch(batch);
+    const B = codes.length / N;
+    if (kept && keptN < keep) {
+      const take = Math.min(B, keep - keptN);
+      kept.set(codes.subarray(0, take * N), keptN * N);
+      keptN += take;
+    }
+    for (let s = 0; s < B; s++) {
+      const o = s * N;
+      for (let t = 0; t < N; t++) counts[t][COL[codes[o + t]]]++;
+      for (let k = 0; k < K; k++) {
+        const b = ballots[k];
+        let h = 0;
+        for (const t of b.perfect) if (codes[o + t] === 3) h++;
+        for (const t of b.advance) if (isAdvance(codes[o + t], rules)) h++;
+        for (const t of b.winless) if (codes[o + t] === -3) h++;
+        hitSum[k] += h; dist[k][h]++;
+        x[k] = h >= rules.threshold ? 1 : 0;
+        passes[k] += x[k];
+      }
+      for (let i = 0; i < K; i++) if (x[i]) for (let j = i; j < K; j++) if (x[j]) joint[i * K + j]++;
+    }
+    n += B;
+    let L = 0;
+    for (let k = 1; k < K; k++) if (passes[k] > passes[L]) L = k;
+    const pL = passes[L] / n;
+    const margin = 1.96 * Math.sqrt(pL * (1 - pL) / n);
+    let maxEdge = -Infinity, rival = -1;
+    for (let k = 0; k < K; k++) {
+      if (k === L) continue;
+      const pk = passes[k] / n;
+      const both = joint[Math.min(L, k) * K + Math.max(L, k)] / n;
+      const v = Math.max(0, pL + pk - 2 * both - (pL - pk) ** 2);
+      const e = (pk - pL) + 1.96 * Math.sqrt(v / n);
+      if (e > maxEdge) { maxEdge = e; rival = k; }
+    }
+    const converged = n >= minSims && margin <= tol && maxEdge <= tol;
+    const step = { n, leader: L, p: pL, margin, maxEdge, rival, converged };
+    history.push(step);
+    if (onBatch) onBatch(step);
+    if (converged || n >= maxSims) {
+      return {
+        n, converged, leader: L, margin, maxEdge, rival, history,
+        p: Array.from(passes, (c) => c / n), expected: Array.from(hitSum, (c) => c / n),
+        dist: dist.map((d) => Array.from(d, (c) => c / n)), probs: counts.map((r) => Array.from(r, (c) => c / n)),
+        kept, keptN,
+      };
+    }
+  }
+}
+
 // ---------------------------------------------------------------- probabilities
 export const sigmoid = (x) => 1 / (1 + Math.exp(-x));
 export const bo3FromMap = (p) => p * p * (3 - 2 * p);

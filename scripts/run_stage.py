@@ -22,25 +22,26 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pickem import simulate  # noqa: E402
-from pickem.ballot import Grader, best_expected, best_threshold, confirm  # noqa: E402
+from pickem.simulate import format_table  # noqa: E402
+from pickem.ballot import Grader, adaptive_grade, best_expected, best_threshold  # noqa: E402
 from pickem.baseline import matrices_from_points  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def show_ballot(label, ballot, grader, teams):
-    dist = grader.distribution(ballot)
-    print(f"\n{label}")
-    print("  " + ballot.describe(teams))
-    print(f"  expected correct = {grader.expected(ballot):.2f}   P(>= {grader.rules.threshold}) = {grader.p_success(ballot):.1%}")
-    print("  P(exactly k correct): " + "  ".join(f"{k}:{p:.0%}" for k, p in enumerate(dist) if p >= 0.005))
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("event", type=Path)
-    ap.add_argument("--sims", type=int, default=100_000, help="simulations used to search for ballots")
-    ap.add_argument("--confirm-sims", type=int, default=100_000, help="fresh simulations used to re-grade finalists")
+    ap.add_argument("--sims", type=int, default=200_000, help="simulations used to search for ballots")
+    ap.add_argument("--shortlist", type=int, default=30, help="best ballots from the search to grade on fresh simulations")
+    ap.add_argument("--tol", type=float, default=0.002,
+                    help="stop when the best ballot's chance is known to +/- this (95%%) and no other shortlisted "
+                         "ballot can be more than this much better (default 0.002 = 0.2 percentage points)")
+    ap.add_argument("--batch", type=int, default=100_000, help="fresh simulations added per step")
+    ap.add_argument("--min-sims", type=int, default=200_000, help="fresh simulations at least")
+    ap.add_argument("--max-sims", type=int, default=5_000_000, help="fresh simulations at most, converged or not")
+    ap.add_argument("--confirm-sims", type=int, default=None,
+                    help="grade on exactly this many fresh simulations instead (no convergence check)")
     ap.add_argument("--model", choices=["v1", "baseline"], default="v1")
     ap.add_argument("--scale", type=float, default=1100.0, help="Baseline 0 only: Elo scale (1100 = fitted in Step 5)")
     ap.add_argument("--seed", type=int, default=2026)
@@ -122,22 +123,61 @@ def main():
     all_bo3 = event.get("format") == "all_bo3"
     search = simulate.run(teams, p_bo1, p_bo3, n_sims=args.sims, seed=args.seed, fixed=fixed, sampler=sampler,
                           all_bo3=all_bo3)
-    fresh = simulate.run(teams, p_bo1, p_bo3, n_sims=args.confirm_sims, seed=args.seed + 1, fixed=fixed,
-                         sampler=sampler, all_bo3=all_bo3)
-    print(search.table())
-    print(f"(simulation took {time.time() - t0:.1f}s)")
-
-    g_search, g_fresh = Grader(search.codes), Grader(fresh.codes)
+    g_search = Grader(search.codes)
     be = best_expected(g_search)
-    finalists = [b for b, _ in best_threshold(g_search, top=20)]
-    bt, _ = confirm(finalists, g_fresh)[0]
+    shortlist = best_threshold(g_search, top=args.shortlist)
+    ballots = [b for b, _ in shortlist]
+    if be not in ballots:
+        ballots.append(be)
+    print(f"Search: {args.sims:,} simulated stages, about 40,000 candidate ballots; shortlisted the best "
+          f"{len(shortlist)} (search scores {shortlist[0][1]:.1%} down to {shortlist[-1][1]:.1%})"
+          f"{' plus the most-expected-correct ballot' if len(ballots) > len(shortlist) else ''}. "
+          f"({time.time() - t0:.0f}s)\n")
 
+    if args.confirm_sims:
+        min_sims = max_sims = args.confirm_sims
+        batch = args.confirm_sims
+    else:
+        min_sims, max_sims, batch = args.min_sims, args.max_sims, args.batch
+    seeds = iter(range(args.seed + 1, args.seed + 1_000_000))
+
+    def next_batch(size):
+        return simulate.run(teams, p_bo1, p_bo3, n_sims=size, seed=next(seeds), fixed=fixed, sampler=sampler,
+                            all_bo3=all_bo3).codes
+
+    print(f"Grading the shortlist on fresh simulations, {batch:,} at a time, until the best ballot's chance is known "
+          f"to +/-{100 * args.tol:.1f} points and no other is more than {100 * args.tol:.1f} points better "
+          f"(95% confidence; at most {max_sims:,}):")
+    print(f"  {'simulations':>12} {'best ballot':>12} {'chance':>8} {'+/-':>6} {'others: at most':>16}")
+
+    def show_step(st):
+        edge = "-" if st["max_edge"] == float("-inf") else f"{100 * st['max_edge']:+.2f} pts"
+        print(f"  {st['n']:>12,} {'#' + str(st['leader'] + 1):>12} {st['p']:>8.2%} {100 * st['margin']:>5.2f} "
+              f"{edge:>16}{'  -> done' if st['converged'] else ''}", flush=True)
+
+    res = adaptive_grade(ballots, next_batch, batch=batch, tol=args.tol, min_sims=min_sims, max_sims=max_sims,
+                         on_batch=show_step)
+    if res.converged:
+        print(f"Settled after {res.n:,} fresh simulated stages.")
+    else:
+        print(f"Stopped at {res.n:,} fresh simulated stages without settling: ballot #{res.rival + 1} could still be "
+              f"up to {100 * res.max_edge:.2f} points better than #{res.leader + 1}; treat them as a tie.")
+    print(f"(total time {time.time() - t0:.0f}s)\n")
+    print(format_table(teams, res.record_probs, res.n))
+
+    def show(label, i):
+        b = res.ballots[i]
+        print(f"\n{label}")
+        print("  " + b.describe(teams))
+        print(f"  expected correct = {res.expected[i]:.2f}   P(>= 5) = {res.p[i]:.1%}")
+        print("  P(exactly k correct): " + "  ".join(f"{k}:{p:.0%}" for k, p in enumerate(res.dist[i]) if p >= 0.005))
+
+    ia = res.ballots.index(be)
     print("\nAll numbers below are graded on the fresh simulations (not the ones used to search).")
-    show_ballot("A) Maximise expected correct picks", be, g_fresh, teams)
-    show_ballot(f"B) Maximise P(>= {g_fresh.rules.threshold} correct)", bt, g_fresh, teams)
-    if be == bt:
+    show("A) Maximise expected correct picks", ia)
+    show(f"B) Maximise P(>= 5 correct)  [+/-{100 * res.margin:.2f} points]", res.leader)
+    if ia == res.leader:
         print("\nBoth objectives chose the same ballot for this stage.")
-
 
 if __name__ == "__main__":
     main()

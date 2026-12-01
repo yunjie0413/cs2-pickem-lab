@@ -16,9 +16,9 @@ Two ways to choose a ballot (docs/concepts/pickem-objective.md explains both):
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import combinations
-from typing import Sequence
+from typing import Callable, Sequence
 
 import numpy as np
 
@@ -175,3 +175,98 @@ def confirm(ballots: Sequence[Ballot], fresh: Grader) -> list[tuple[Ballot, floa
     """Re-grade candidate ballots on independent simulations, best first."""
     scored = [(b, fresh.p_success(b)) for b in ballots]
     return sorted(scored, key=lambda x: -x[1])
+
+
+Z95 = 1.96  # 95% two-sided normal quantile
+
+
+@dataclass
+class AdaptiveResult:
+    """Outcome of adaptive_grade(). Indices refer to the ballots passed in."""
+    ballots: list[Ballot]
+    n: int                      # fresh simulated stages used
+    p: np.ndarray               # chance of >= threshold correct, per ballot
+    expected: np.ndarray        # expected correct picks, per ballot
+    dist: np.ndarray            # (K, 11) chance of exactly k correct
+    record_probs: np.ndarray    # (16, 6) chance of each record per team (simulate.RESULT_ORDER)
+    leader: int                 # index of the ballot with the highest chance
+    margin: float               # 95% margin of error of the leader's chance
+    max_edge: float             # 95% upper bound on how much better any other ballot could be
+    rival: int                  # the ballot that bound belongs to (-1 if only one ballot)
+    converged: bool
+    history: list[dict] = field(default_factory=list)
+
+
+def adaptive_grade(
+    ballots: Sequence[Ballot],
+    next_batch: Callable[[int], np.ndarray],
+    rules: BallotRules = BallotRules(),
+    batch: int = 100_000,
+    tol: float = 0.002,
+    min_sims: int = 200_000,
+    max_sims: int = 5_000_000,
+    on_batch: Callable[[dict], None] | None = None,
+) -> AdaptiveResult:
+    """Grade candidate ballots on fresh simulations, adding batches until the answer is settled.
+
+    next_batch(size) must return a (size, 16) array of result codes from new,
+    independent simulations. After each batch, with p = each ballot's share of
+    simulated stages with >= threshold correct and L = the ballot with the
+    highest p (the leader):
+
+      margin   = 1.96 * sqrt(p_L (1 - p_L) / n): the leader's chance is known to
+                 within +/- margin (95% confidence);
+      max_edge = the largest, over the other ballots k, of
+                 (p_k - p_L) + 1.96 * SE(p_k - p_L), where SE uses the paired
+                 differences on the same simulated stages: how much better than
+                 the leader any other ballot could still be (95% confidence).
+
+    Stops when margin <= tol and max_edge <= tol (after at least min_sims), or
+    at max_sims. With tol = 0.002: the reported chance is accurate to +/-0.2
+    percentage points, and no other candidate is more than 0.2 points better.
+    """
+    from .simulate import RESULT_ORDER  # local import: simulate imports nothing from here
+
+    ballots = list(ballots)
+    k_count = len(ballots)
+    passes = np.zeros(k_count)
+    hit_sum = np.zeros(k_count)
+    joint = np.zeros((k_count, k_count))
+    dist = np.zeros((k_count, 11))
+    counts = np.zeros((N_TEAMS, len(RESULT_ORDER)))
+    n = 0
+    history: list[dict] = []
+    while True:
+        codes = next_batch(batch)
+        g = Grader(codes, rules)
+        hits = np.stack([g.hits(b) for b in ballots], axis=1)  # (B, K)
+        x = (hits >= rules.threshold).astype(np.float64)
+        passes += x.sum(axis=0)
+        hit_sum += hits.sum(axis=0)
+        joint += x.T @ x
+        for k in range(k_count):
+            dist[k] += np.bincount(hits[:, k], minlength=11)[:11]
+        for ci, c in enumerate(RESULT_ORDER):
+            counts[:, ci] += (codes == c).sum(axis=0)
+        n += codes.shape[0]
+
+        p = passes / n
+        lead = int(np.argmax(p))
+        margin = Z95 * float(np.sqrt(p[lead] * (1 - p[lead]) / n))
+        if k_count > 1:
+            var = np.maximum(0.0, p[lead] + p - 2 * joint[lead] / n - (p[lead] - p) ** 2)
+            edge = (p - p[lead]) + Z95 * np.sqrt(var / n)
+            edge[lead] = -np.inf
+            rival = int(np.argmax(edge))
+            max_edge = float(edge[rival])
+        else:
+            rival, max_edge = -1, float("-inf")
+        done = n >= min_sims and margin <= tol and max_edge <= tol
+        step = {"n": n, "leader": lead, "p": float(p[lead]), "margin": margin, "max_edge": max_edge,
+                "rival": rival, "converged": done}
+        history.append(step)
+        if on_batch is not None:
+            on_batch(step)
+        if done or n >= max_sims:
+            return AdaptiveResult(ballots, n, p, hit_sum / n, dist / n, counts / n, lead, margin, max_edge,
+                                  rival, done, history)

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   N, SwissState, simulateStage, mulberry32, runSims, Grader, bestThreshold, bestExpected, gradeBallot,
-  combinations, makeBallot, popcount32, modelMatrices, toFlat, isBestOfThree, LABEL, recordCode,
+  combinations, makeBallot, popcount32, modelMatrices, toFlat, isBestOfThree, LABEL, recordCode, adaptiveGrade,
 } from '../js/engine.js';
 
 const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
@@ -116,4 +116,31 @@ test("Model v1 formula on the exported ratings reproduces the exported matrices"
       assert.ok(Math.abs(p1[i * N + j] - m.p_bo1[i][j]) < 2e-4, `${stage} BO1 ${i},${j}`);
     }
   }
+});
+
+test('adaptiveGrade: same numbers as grading all batches at once; stops when settled or at the cap', () => {
+  const d = data('singapore-2026-stage3');
+  const p1 = toFlat(d.methods.model_v1.p_bo1), p3 = toFlat(d.methods.model_v1.p_bo3);
+  const g = new Grader(runSims(p1, p3, 4000, 3, null, true), 4000);
+  const cands = bestThreshold(g, { kP: 4, kW: 4, kA: 8, top: 4 }).map((x) => x.ballot);
+  const seen = [];
+  let seed = 100;
+  const next = (size) => { const c = runSims(p1, p3, size, seed++, null, true); seen.push(c); return c; };
+  const res = adaptiveGrade(cands, next, { batch: 1000, tol: 0.5, minSims: 3000, maxSims: 3000, keep: 1500 });
+  assert.equal(res.n, 3000);
+  const all = new Int8Array(3000 * N);
+  seen.forEach((c, i) => all.set(c, i * 1000 * N));
+  cands.forEach((b, i) => {
+    const r = gradeBallot(all, 3000, b);
+    assert.ok(Math.abs(res.p[i] - r.p) < 1e-12 && Math.abs(res.expected[i] - r.expected) < 1e-12);
+  });
+  assert.equal(res.keptN, 1500);
+  assert.deepEqual(Array.from(res.kept.subarray(0, 1500 * N)), Array.from(all.subarray(0, 1500 * N)));
+  const loose = adaptiveGrade(cands, (size) => runSims(p1, p3, size, seed++, null, true),
+    { batch: 2000, tol: 0.05, minSims: 2000, maxSims: 50000 });
+  assert.ok(loose.converged && loose.n < 50000 && loose.margin <= 0.05 && loose.maxEdge <= 0.05);
+  const strict = adaptiveGrade(cands, (size) => runSims(p1, p3, size, seed++, null, true),
+    { batch: 2000, tol: 1e-6, minSims: 2000, maxSims: 6000 });
+  assert.ok(!strict.converged);
+  assert.deepEqual(strict.history.map((h) => h.n), [2000, 4000, 6000]);
 });

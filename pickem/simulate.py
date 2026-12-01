@@ -39,15 +39,19 @@ class SimulationResult:
 
     def table(self) -> str:
         """Human-readable per-team finish probabilities."""
-        probs = self.probabilities()
-        head = f"{'seed':>4}  {'team':<20}" + "".join(f"{CODE_LABEL[c]:>7}" for c in RESULT_ORDER) + f"{'adv':>7}"
-        lines = [head, "-" * len(head)]
-        for i, name in enumerate(self.teams):
-            row = probs[i]
-            adv = row[:3].sum()
-            lines.append(f"{i + 1:>4}  {name:<20}" + "".join(f"{x:>7.1%}" for x in row) + f"{adv:>7.1%}")
-        lines.append(f"({self.n_sims:,} simulated stages)")
-        return "\n".join(lines)
+        return format_table(self.teams, self.probabilities(), self.n_sims)
+
+
+def format_table(teams: Sequence[str], probs: np.ndarray, n_sims: int) -> str:
+    """Per-team finish probabilities; probs is (16, 6) in RESULT_ORDER columns."""
+    head = f"{'seed':>4}  {'team':<20}" + "".join(f"{CODE_LABEL[c]:>7}" for c in RESULT_ORDER) + f"{'adv':>7}"
+    lines = [head, "-" * len(head)]
+    for i, name in enumerate(teams):
+        row = probs[i]
+        adv = row[:3].sum()
+        lines.append(f"{i + 1:>4}  {name:<20}" + "".join(f"{x:>7.1%}" for x in row) + f"{adv:>7.1%}")
+    lines.append(f"({n_sims:,} simulated stages)")
+    return "\n".join(lines)
 
 
 def run(
