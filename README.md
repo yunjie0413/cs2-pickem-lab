@@ -97,6 +97,26 @@ More simulations: `--sims 1000000 --confirm-sims 1000000`.
 python scripts/run_stage.py data/events/singapore-2026-stage2.json --sims 1000000 --confirm-sims 1000000
 ```
 
+## Website
+
+`site/` is a static page that loads the current stage, replays the results so
+far by Valve's rules (click winners to add results), and compares prediction
+methods (Model v1, VRS points, coin flip, your own ratings) by the best ballot
+for 5+ correct picks. It runs the simulations in your browser. To use it locally:
+
+```bash
+python scripts/export_site_data.py
+```
+
+```bash
+python -m http.server -d site 8000
+```
+
+Then open http://localhost:8000. GitHub Pages publishes it from `main`
+(`.github/workflows/pages.yml`). Decision 0008 explains the design.
+
+**The current strategy on one page:** [docs/STRATEGY.md](docs/STRATEGY.md).
+
 ## Reading the project record
 
 - [docs/JOURNAL.md](docs/JOURNAL.md): every step in order, with results and open questions. **Start here.**

@@ -1,0 +1,27 @@
+{
+  "current": "singapore-2026-stage3",
+  "stages": [
+    {
+      "id": "singapore-2026-stage1",
+      "label": "PGL Major Singapore 2026 · Stage 1",
+      "finished": true,
+      "start_date": "2026-11-24",
+      "file": "singapore-2026-stage1.json"
+    },
+    {
+      "id": "singapore-2026-stage2",
+      "label": "PGL Major Singapore 2026 · Stage 2",
+      "finished": true,
+      "start_date": "2026-11-28",
+      "file": "singapore-2026-stage2.json"
+    },
+    {
+      "id": "singapore-2026-stage3",
+      "label": "PGL Major Singapore 2026 · Stage 3",
+      "finished": false,
+      "start_date": "2026-12-02",
+      "file": "singapore-2026-stage3.json"
+    }
+  ],
+  "generated_at": "2026-12-01 15:47 UTC"
+}

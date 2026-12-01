@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS2 Pick'Em Lab</title>
+  <meta name="description" content="Simulate a CS2 Major Swiss stage and compare ways to choose the Pick'Em ballot with the best chance of 5 correct picks.">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1>CS2 Pick'Em Lab</h1>
+      <p class="sub">Simulate a Major's Swiss stage and compare ways to choose the Pick'Em ballot with the best chance of 5 correct picks.</p>
+    </div>
+    <label class="stage-pick">Stage
+      <select id="stage-select" aria-label="Stage"></select>
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="load-error" class="error" hidden></p>
+
+  <section class="card" id="stage-card">
+    <div class="card-head">
+      <h2 id="stage-title">Loading…</h2>
+      <span id="format-badge" class="badge"></span>
+    </div>
+    <p id="stage-meta" class="muted"></p>
+    <div class="table-scroll"><table id="teams-table" class="data"></table></div>
+    <details class="notes">
+      <summary>Where this stage's data comes from</summary>
+      <ul id="data-notes"></ul>
+    </details>
+  </section>
+
+  <section class="card" id="rounds-card">
+    <div class="card-head">
+      <h2>Results so far</h2>
+      <button id="clear-manual" class="ghost small" type="button">Clear results I entered</button>
+    </div>
+    <p class="muted">Pairings follow Valve's rules (Buchholz, no rematches) from the results above them. Results from the
+      data file are fixed; for a match without a result, click the winner to add it yourself. Simulations then treat every
+      known result as already played.</p>
+    <div id="rounds"></div>
+  </section>
+
+  <section class="card" id="settings-card">
+    <h2>Compare methods</h2>
+    <div class="settings">
+      <fieldset>
+        <legend>Methods</legend>
+        <div id="method-list" class="method-list"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Simulations</legend>
+        <label>To search ballots
+          <select id="search-sims">
+            <option value="50000">50,000</option>
+            <option value="100000" selected>100,000</option>
+            <option value="200000">200,000</option>
+          </select>
+        </label>
+        <label>To grade them (fresh)
+          <select id="confirm-sims">
+            <option value="100000">100,000</option>
+            <option value="200000" selected>200,000</option>
+            <option value="500000">500,000</option>
+            <option value="1000000">1,000,000</option>
+          </select>
+        </label>
+        <label>Random seed <input id="seed" type="number" value="2026" min="0" step="1"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Pick'Em rules</legend>
+        <label>Correct picks needed <input id="threshold" type="number" value="5" min="1" max="10" step="1"></label>
+        <label class="check"><input id="adv-incl" type="checkbox"> A 3-0 also counts for an advance pick</label>
+        <p class="muted small">Valve's Majors: 2 picks for 3-0, 6 for advance (3-1 or 3-2), 2 for 0-3.</p>
+      </fieldset>
+    </div>
+    <details class="custom">
+      <summary>Custom ratings (for the "Custom" method)</summary>
+      <p class="muted small">Start from Model v1's ratings and change any team, e.g. for a stand-in or news the model can't
+        see. <span id="custom-hint"></span></p>
+      <div class="table-scroll"><table id="custom-table" class="data compact"></table></div>
+      <button id="custom-reset" class="ghost small" type="button">Reset to Model v1</button>
+    </details>
+    <div class="run-row">
+      <button id="run" type="button" class="primary">Calculate best picks</button>
+      <div class="progress" aria-live="polite">
+        <div class="bar"><span id="progress-bar"></span></div>
+        <span id="progress-text" class="muted small"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="output" hidden>
+    <section class="card">
+      <h2>Best ballots</h2>
+      <p class="muted">For each method: the ballot with the highest chance of reaching the needed correct picks, and the one
+        with the most expected correct picks (when different). Numbers are graded on fresh simulations of that method.</p>
+      <div id="ballots" class="ballot-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>How each ballot does if a different method is right</h2>
+      <p class="muted">Rows are the ballots above; columns say whose simulations grade them. The diagonal is each method's
+        own estimate. A ballot that scores well in every column is robust to which method is right.</p>
+      <div class="table-scroll"><table id="cross" class="data"></table></div>
+      <h3>Where each method puts every team</h3>
+      <div class="table-scroll"><table id="agreement" class="data compact"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Team chances</h2>
+        <label class="inline">Method <select id="prob-method"></select></label>
+      </div>
+      <div class="table-scroll"><table id="probs" class="data compact"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>How many picks will be correct?</h2>
+        <label class="inline">Ballot <select id="dist-ballot"></select></label>
+      </div>
+      <div id="dist"></div>
+    </section>
+  </section>
+
+  <section class="card" id="about">
+    <h2>How it works</h2>
+    <div class="about-grid">
+      <div>
+        <h3>The methods</h3>
+        <dl id="method-defs"></dl>
+      </div>
+      <div>
+        <h3>The calculation</h3>
+        <ul>
+          <li>Each simulated stage plays every match by Valve's Swiss rules: round 1 is seed 1 v 9 … 8 v 16; later rounds
+            pair teams with the same record by Buchholz and seed, avoiding rematches.</li>
+          <li>A ballot's chance of 5+ is the share of simulated stages in which it gets 5 or more picks right. Picks that
+            succeed together (e.g. a 3-0 pick and a 0-3 pick that meet in round 1) matter, so ballots are graded on whole
+            simulated stages, not on each team separately.</li>
+          <li>About 40,000 candidate ballots (the most promising teams for each slot) are searched; the best 20 are
+            re-graded on fresh simulations, because the best of many noisy scores overstates itself.</li>
+          <li>More simulations shrink the random error of a chance like 35% (95% range about ±0.3 points at 100,000,
+            ±0.1 at 1,000,000); they don't make a method more accurate.</li>
+        </ul>
+        <h3>Data and updates</h3>
+        <p>The stages, teams, seeds and results come from the project's data files, exported by
+          <code>scripts/export_site_data.py</code>. The site can't read HLTV or Liquipedia directly: browsers block such
+          requests, and both sites restrict automated access. Update the event file after each round (or enter results
+          above), re-run the export, and push.</p>
+        <p class="muted small">Source and full project record: the <code>rebuild</code> branch of
+          <a href="https://github.com/yunjie0413/cs2-pickem-lab">yunjie0413/cs2-pickem-lab</a> (docs/JOURNAL.md).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap muted small">
+  <span id="generated"></span> · Not affiliated with Valve, PGL, HLTV or Liquipedia.
+</footer>
+</body>
+</html>
