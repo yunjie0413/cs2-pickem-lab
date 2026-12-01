@@ -66,16 +66,16 @@
         </label>
         <label>Stop when settled to
           <select id="tol">
-            <option value="0.005">± 0.5 points</option>
-            <option value="0.002" selected>± 0.2 points</option>
+            <option value="0.002">± 0.2 points (fast)</option>
             <option value="0.001">± 0.1 points</option>
+            <option value="0.0005" selected>± 0.05 points</option>
           </select>
         </label>
         <label>At most (fresh)
           <select id="max-sims">
-            <option value="1000000">1,000,000</option>
-            <option value="3000000" selected>3,000,000</option>
+            <option value="3000000">3,000,000</option>
             <option value="5000000">5,000,000</option>
+            <option value="10000000" selected>10,000,000</option>
           </select>
         </label>
         <p class="muted small">The best 30 ballots from the search are graded on fresh simulations, 100,000 at a time,
@@ -161,7 +161,8 @@
           <li><b>When it stops.</b> Fresh simulations are added 100,000 at a time. After each batch it computes two numbers
             for the leading ballot: how precisely its chance is known (95% margin of error, e.g. 35.2% ± 0.15) and how much
             better any other shortlisted ballot could still be (95% upper bound, from the stages where the two ballots
-            score differently). It stops when both are within the setting (± 0.2 points by default), or at the maximum,
+            score differently). It stops when both are within the setting (± 0.05 points by default: about 3.5 to 5 million
+            simulated stages, around a minute per method), or at the maximum,
             and then reports any ballot it couldn't separate as a tie. More simulations only remove randomness; they
             don't make a method more accurate.</li>
         </ul>

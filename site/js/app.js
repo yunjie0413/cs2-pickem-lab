@@ -208,7 +208,7 @@ function run() {
     seed: Number($('#seed').value) || 0, threshold: Math.min(10, Math.max(1, Number($('#threshold').value) || 5)),
     advanceIncludesPerfect: $('#adv-incl').checked, allBo3: stage.format === 'all_bo3', fixed: known,
   };
-  store.set('pickem:settings', { searchSims: settings.searchSims, tol: settings.tol, maxSims: settings.maxSims, seed: settings.seed });
+  store.set('pickem:settings:v2', { searchSims: settings.searchSims, tol: settings.tol, maxSims: settings.maxSims, seed: settings.seed });
   if (worker) worker.terminate();
   worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   $('#run').disabled = true;
@@ -376,7 +376,7 @@ async function init() {
   const wanted = new URLSearchParams(location.search).get('stage') || store.get('pickem:stage', manifest.current);
   sel.value = manifest.stages.some((s) => s.id === wanted) ? wanted : manifest.current;
   sel.onchange = () => { store.set('pickem:stage', sel.value); loadStage(sel.value); };
-  const st = store.get('pickem:settings', null);
+  const st = store.get('pickem:settings:v2', null);
   if (st) {
     for (const [id, v] of [['#search-sims', st.searchSims], ['#tol', st.tol], ['#max-sims', st.maxSims], ['#seed', st.seed]]) {
       if (v !== undefined && [...($(id).options || [])].some((o) => o.value === String(v))) $(id).value = String(v);

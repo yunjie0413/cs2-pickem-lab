@@ -202,9 +202,9 @@ def adaptive_grade(
     next_batch: Callable[[int], np.ndarray],
     rules: BallotRules = BallotRules(),
     batch: int = 100_000,
-    tol: float = 0.002,
+    tol: float = 0.0005,
     min_sims: int = 200_000,
-    max_sims: int = 5_000_000,
+    max_sims: int = 10_000_000,
     on_batch: Callable[[dict], None] | None = None,
 ) -> AdaptiveResult:
     """Grade candidate ballots on fresh simulations, adding batches until the answer is settled.
@@ -222,8 +222,8 @@ def adaptive_grade(
                  the leader any other ballot could still be (95% confidence).
 
     Stops when margin <= tol and max_edge <= tol (after at least min_sims), or
-    at max_sims. With tol = 0.002: the reported chance is accurate to +/-0.2
-    percentage points, and no other candidate is more than 0.2 points better.
+    at max_sims. With tol = 0.0005 (the default): the reported chance is accurate to
+    +/-0.05 percentage points, and no other candidate is more than 0.05 points better.
     """
     from .simulate import RESULT_ORDER  # local import: simulate imports nothing from here
 

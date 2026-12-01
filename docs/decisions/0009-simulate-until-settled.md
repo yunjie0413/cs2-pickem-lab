@@ -41,3 +41,25 @@ setting (± 0.1) separates them, at about 1,000,000 stages.
 Stage 3 with Python: settled after 300,000 fresh stages, 69 s in total
 (the fixed 1,000,000 + 1,000,000 run took 4 min 51 s). Same ballot, 35.1% ±
 0.17. Website, three methods at default settings: 32 s.
+
+## Amendment, 2026-12-01: stricter default, ± 0.05 points (user's choice)
+With ± 0.2 the website and the Python run settled on different (near-tied) ballots
+for Stage 3: 3-0 Vitality + FURIA v Vitality + Spirit, a true difference of 0.16
+points. Replaying the website's run with its own random numbers showed no bug:
+the search ranked Vitality + Spirit first, and on its 300,000 grading stages
+Vitality + FURIA happened to score 0.05 points higher, which happens about 1 run
+in 20 (Vitality + Spirit won all 10 of 10 other runs of that size). The user has
+time for longer runs and chose a stricter tolerance.
+
+- Default tolerance **± 0.05 points** (Python `--tol 0.0005`; website setting
+  "± 0.05 points"); maximum **10,000,000** fresh stages; Python searches on
+  500,000 stages (website: 200,000, or 400,000 as an option).
+- Cost: about 3.5 million stages just to pin a 35% chance to ± 0.05 points
+  (1.96 × √(0.35 × 0.65 / n) ≤ 0.0005), more when ballots are close: minutes
+  per method instead of seconds.
+- What it buys: any two ballots more than 0.05 points apart come out in the
+  right order (95%), so repeated runs and the two programs agree unless the
+  ballots are within 0.05 points (1 stage in 2,000). It does not make the
+  model's own chances more accurate.
+- The website ignores settings saved under the old default (new storage key),
+  so returning visitors get ± 0.05 too.

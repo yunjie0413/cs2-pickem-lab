@@ -67,11 +67,14 @@ result.
    Grade those 30 on fresh simulated stages, 100,000 at a time. After each batch,
    compute (a) how precisely the leader's chance is known, e.g. 35.1% ± 0.17
    points (95% confidence), and (b) how much better any other ballot could
-   still be. Stop when both are within 0.2 points, or at 5,000,000 stages.
-   Stage 3 settled after 300,000.
-3. Also report the ballot with the most correct picks on average. When the two
-   differ by less than 0.2 points they are a tie; prefer the one whose picks
-   block each other less (Step 10: two 0-3 picks who can meet each other).
+   still be. Stop when both are within **0.05 points**, or at 10,000,000 stages
+   (about 3.5-5 million are needed; a few minutes). At this precision, repeated
+   runs and the website give the same ballot unless two ballots are within
+   0.05 points of each other, a true tie.
+3. Also report the ballot with the most correct picks on average. Picks that
+   tend to come true together help when fewer than 5 correct are expected: in
+   Stage 3, Spirit (3-0) plays Astralis (0-3) in round 1, so Spirit goes 3-0 in
+   33% of the stages where Astralis goes 0-3, against 24% overall.
 
 ## Step 4: before every stage
 1. Record the finished stage's results; `tests/test_event_results.py` replays

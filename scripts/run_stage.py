@@ -32,14 +32,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("event", type=Path)
-    ap.add_argument("--sims", type=int, default=200_000, help="simulations used to search for ballots")
+    ap.add_argument("--sims", type=int, default=500_000, help="simulations used to search for ballots")
     ap.add_argument("--shortlist", type=int, default=30, help="best ballots from the search to grade on fresh simulations")
-    ap.add_argument("--tol", type=float, default=0.002,
+    ap.add_argument("--tol", type=float, default=0.0005,
                     help="stop when the best ballot's chance is known to +/- this (95%%) and no other shortlisted "
-                         "ballot can be more than this much better (default 0.002 = 0.2 percentage points)")
+                         "ballot can be more than this much better (default 0.0005 = 0.05 percentage points)")
     ap.add_argument("--batch", type=int, default=100_000, help="fresh simulations added per step")
     ap.add_argument("--min-sims", type=int, default=200_000, help="fresh simulations at least")
-    ap.add_argument("--max-sims", type=int, default=5_000_000, help="fresh simulations at most, converged or not")
+    ap.add_argument("--max-sims", type=int, default=10_000_000, help="fresh simulations at most, converged or not")
     ap.add_argument("--confirm-sims", type=int, default=None,
                     help="grade on exactly this many fresh simulations instead (no convergence check)")
     ap.add_argument("--model", choices=["v1", "baseline"], default="v1")
@@ -146,7 +146,7 @@ def main():
                             all_bo3=all_bo3).codes
 
     print(f"Grading the shortlist on fresh simulations, {batch:,} at a time, until the best ballot's chance is known "
-          f"to +/-{100 * args.tol:.1f} points and no other is more than {100 * args.tol:.1f} points better "
+          f"to +/-{100 * args.tol:g} points and no other is more than {100 * args.tol:g} points better "
           f"(95% confidence; at most {max_sims:,}):")
     print(f"  {'simulations':>12} {'best ballot':>12} {'chance':>8} {'+/-':>6} {'others: at most':>16}")
 

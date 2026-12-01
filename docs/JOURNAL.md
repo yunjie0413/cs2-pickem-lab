@@ -1240,6 +1240,35 @@ workflow publishes `site/`.
 
 ---
 
+## 2026-12-01, Step 13: stricter stopping rule (± 0.05 points)
+
+**Why:** with ± 0.2 the website settled on 3-0 Vitality + FURIA and Python on
+Vitality + Spirit. A replay of the website's run with its own random numbers
+found no bug: the search ranked Vitality + Spirit first; on its 300,000 grading
+stages Vitality + FURIA happened to score 0.05 points higher (about 1 run in
+20; Spirit won 10 of 10 other runs of that size). The true difference is 0.16
+points, and it has a reason: Spirit plays Astralis (a 0-3 pick) in round 1, so
+Spirit goes 3-0 in 33.0% of the stages where Astralis goes 0-3, against 23.9%
+overall; FURIA's 3-0 chance doesn't depend on Astralis. The user has time for
+longer runs and asked for a better tolerance (decision 0009, amendment).
+
+**Change:** default ± 0.05 points (Python `--tol 0.0005`, website "± 0.05
+points"), at most 10,000,000 fresh stages; Python searches on 500,000 stages.
+Saved website settings from the old default are ignored.
+
+**Result, Stage 3, Model v1:**
+- Python: settled after 3,600,000 fresh stages (4 min 48 s). 3-0 **Vitality,
+  Spirit** · advance **MOUZ, FURIA, Aurora, BETBOOM, Falcons, FUT** · 0-3
+  **Astralis, 100 Thieves**: **35.2% ± 0.05**, expected correct 3.97; every
+  other shortlisted ballot at least 0.15 points worse (95%).
+- Website (headless Chromium, default settings, three methods in 1 min 40 s):
+  Model v1 settled after 3,600,000 on the same ballot, 35.2% ± 0.05. VRS points
+  (3,000,000): 3-0 Vitality, FURIA, 0-3 NiP, 100 Thieves, 26.2%. Coin flip
+  (1,300,000): 8.9%.
+- The two programs now agree.
+
+---
+
 ## Open questions for the user (answer whenever you review)
 
 1. ~~Confirm the Stage 1 bracket~~ Done: Step 6d.

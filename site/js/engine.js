@@ -349,7 +349,7 @@ const COL = { 3: 0, 2: 1, 1: 2, '-1': 3, '-2': 4, '-3': 5 };
 // Stops when both are <= tol (after minSims), or at maxSims. nextBatch(size) returns fresh codes.
 // keep: also return the first `keep` simulated stages (for grading other methods' ballots).
 export function adaptiveGrade(ballots, nextBatch, {
-  batch = 100000, tol = 0.002, minSims = 200000, maxSims = 3000000, rules = DEFAULT_RULES, keep = 0, onBatch = null,
+  batch = 100000, tol = 0.0005, minSims = 200000, maxSims = 10000000, rules = DEFAULT_RULES, keep = 0, onBatch = null,
 } = {}) {
   const K = ballots.length;
   const passes = new Float64Array(K), hitSum = new Float64Array(K), joint = new Float64Array(K * K);
